@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同時視聴プレイヤー</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #000; color: #eee; font: 15px/1.5 -apple-system, "Hiragino Sans", sans-serif; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+  #playerWrap { flex: 1 1 auto; min-height: 0; background: #000; }
+  #playerWrap iframe, #player { width: 100%; height: 100%; display: block; border: 0; }
+  #handle { flex: 0 0 auto; height: 26px; background: #161616; border: 0; border-top: 1px solid #2a2a2a; color: #999; font-size: 12px; width: 100%; padding: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  #handle b { color: #ddd; font-weight: 500; font-variant-numeric: tabular-nums; }
+  #panel { flex: 0 1 auto; max-height: 55%; overflow-y: auto; background: #161616; padding: 10px 12px 14px; display: grid; gap: 10px; -webkit-overflow-scrolling: touch; }
+  body.closed #panel { display: none; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  input[type=text], textarea { flex: 1; min-width: 160px; padding: 9px; border-radius: 8px; border: 1px solid #444; background: #222; color: #eee; font-size: 15px; font-family: inherit; }
+  textarea { width: 100%; height: 110px; resize: vertical; }
+  button { padding: 9px 12px; border-radius: 8px; border: 1px solid #4a4a4a; background: #2a2a2a; color: #eee; font-size: 14px; font-family: inherit; }
+  button:active { background: #3a3a3a; }
+  button.on { background: #3b6fd4; border-color: #3b6fd4; }
+  button.small { padding: 6px 10px; font-size: 13px; color: #bbb; }
+  .seek button { flex: 1; padding: 10px 0; min-width: 44px; }
+  input[type=range] { flex: 1; min-width: 140px; height: 30px; }
+  .label { color: #aaa; font-size: 13px; min-width: 5.5em; }
+  h2 { font-size: 13px; margin: 0; color: #999; font-weight: 600; flex: 1; }
+  #tsList { display: grid; gap: 4px; }
+  #tsList button { text-align: left; display: flex; gap: 10px; padding: 8px 10px; }
+  #tsList button span.t { color: #8ab4ff; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+  #tsList button.now { background: #1f3358; border-color: #3b6fd4; }
+  #tsList .empty { color: #777; font-size: 13px; }
+  #tsEdit { display: none; gap: 6px; }
+  #tsEdit.show { display: grid; }
+  #msg { color: #e6a23c; font-size: 13px; min-height: 1em; }
+  .note { color: #777; font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="playerWrap"><div id="player"></div></div>
+<button id="handle"><span id="handleArrow">▼ 操作をかくす</span><b id="clock">0:00</b></button>
+
+<div id="panel">
+  <div class="row seek">
+    <button data-seek="-10">-10</button>
+    <button data-seek="-1">-1</button>
+    <button data-seek="-0.1">-0.1</button>
+    <button id="pp">再生</button>
+    <button data-seek="0.1">+0.1</button>
+    <button data-seek="1">+1</button>
+    <button data-seek="10">+10</button>
+  </div>
+
+  <div class="row">
+    <span class="label">音量 <b id="volNum">100</b></span>
+    <input id="vol" type="range" min="0" max="100" value="100">
+    <button id="mute">ミュート</button>
+  </div>
+
+  <div class="row">
+    <h2>タイムスタンプ</h2>
+    <button class="small" id="tsToggle">貼りつけ・編集</button>
+  </div>
+  <div id="tsEdit">
+    <textarea id="tsText" placeholder="概要欄やコメントのタイムスタンプをそのまま貼る&#10;例)&#10;0:00 待機&#10;12:34 1話スタート&#10;1:02:03 感想"></textarea>
+    <div class="row">
+      <button id="tsSave">この動画に保存</button>
+      <button class="small" id="tsClear">消す</button>
+    </div>
+  </div>
+  <div id="tsList"></div>
+
+  <div class="row">
+    <input id="url" type="text" placeholder="YouTubeのURLを貼る" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button id="load">読み込む</button>
+  </div>
+  <div id="msg"></div>
+  <div class="row">
+    <button class="small on" id="mix">ほかのアプリと同時に鳴らす: オン</button>
+  </div>
+  <div class="note">音が出ないときは、iPadの消音モード (コントロールセンターのベル) をオフに。</div>
+</div>
+
+<script>
+var player = null, ready = false, vid = null, stamps = [];
+var $ = function (id) { return document.getElementById(id); };
+function get(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+function fmt(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function parseUrl(str) {
+  str = (str || '').trim();
+  var id = null, start = 0;
+  var m = str.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
+  if (m) id = m[1]; else if (/^[A-Za-z0-9_-]{11}$/.test(str)) id = str;
+  var t = str.match(/[?&#](?:t|start)=([0-9hms]+)/);
+  if (t) {
+    if (/^\d+$/.test(t[1])) start = Number(t[1]);
+    else {
+      var p = t[1].match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/);
+      start = Number(p[1] || 0) * 3600 + Number(p[2] || 0) * 60 + Number(p[3] || 0);
+    }
+  }
+  return { id: id, start: start };
+}
+
+function parseStamps(text) {
+  var out = [], re = /(?:(\d{1,2}):)?(\d{1,2}):(\d{2})/g;
+  (text || '').split(/\r?\n/).forEach(function (line) {
+    var times = [], m;
+    re.lastIndex = 0;
+    while ((m = re.exec(line))) times.push(Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]));
+    if (!times.length) return;
+    var label = line.replace(re, ' ').replace(/^[\s\-–—~〜:：|｜・()（）\[\]【】]+|[\s\-–—~〜:：|｜・(（\[【]+$/g, '').replace(/\s+/g, ' ');
+    times.forEach(function (t) { out.push({ t: t, label: label }); });
+  });
+  out.sort(function (a, b) { return a.t - b.t; });
+  return out;
+}
+
+function renderStamps() {
+  var box = $('tsList');
+  box.textContent = '';
+  if (!stamps.length) {
+    var d = document.createElement('div');
+    d.className = 'empty';
+    d.textContent = 'まだないよ。「貼りつけ・編集」から概要欄やコメントのタイムスタンプを貼ってね。';
+    box.appendChild(d);
+    return;
+  }
+  stamps.forEach(function (s) {
+    var b = document.createElement('button');
+    var t = document.createElement('span'); t.className = 't'; t.textContent = fmt(s.t);
+    var l = document.createElement('span'); l.textContent = s.label;
+    b.appendChild(t); b.appendChild(l);
+    b.onclick = function () { if (ready) { player.seekTo(s.t, true); player.playVideo(); } };
+    box.appendChild(b);
+  });
+}
+
+function loadStampsFor(id) {
+  var text = get('ts:' + id, '');
+  $('tsText').value = text;
+  stamps = parseStamps(text);
+  renderStamps();
+}
+
+function setMix(on) {
+  var ok = false;
+  try { if (navigator.audioSession) { navigator.audioSession.type = on ? 'ambient' : 'auto'; ok = true; } } catch (e) {}
+  var b = $('mix');
+  b.classList.toggle('on', ok && on);
+  b.textContent = ok ? 'ほかのアプリと同時に鳴らす: ' + (on ? 'オン' : 'オフ') : 'このブラウザは同時に鳴らす機能に非対応';
+  set('mix', on ? '1' : '0');
+}
+
+function onYouTubeIframeAPIReady() {
+  vid = get('vid', 'jfKfPfyJRdk');
+  loadStampsFor(vid);
+  player = new YT.Player('player', {
+    videoId: vid,
+    playerVars: { playsinline: 1, rel: 0 },
+    events: {
+      onReady: function () {
+        ready = true;
+        var v = Number(get('vol', '100'));
+        player.setVolume(v);
+        $('vol').value = v; $('volNum').textContent = v;
+      },
+      onError: function (e) {
+        $('msg').textContent = 'YouTube側のエラー (' + e.data + ')。埋め込みが禁止されてる動画かも。';
+      }
+    }
+  });
+}
+
+$('load').onclick = function () {
+  var p = parseUrl($('url').value);
+  if (!p.id) { $('msg').textContent = 'URLから動画が読み取れなかった。'; return; }
+  $('msg').textContent = '';
+  vid = p.id; set('vid', vid);
+  loadStampsFor(vid);
+  if (ready) player.loadVideoById({ videoId: vid, startSeconds: p.start });
+  $('url').value = ''; $('url').blur();
+};
+
+$('vol').oninput = function (e) {
+  var v = Number(e.target.value);
+  $('volNum').textContent = v; set('vol', String(v));
+  if (ready) { player.setVolume(v); if (v > 0 && player.isMuted()) player.unMute(); }
+};
+$('mute').onclick = function () { if (!ready) return; if (player.isMuted()) player.unMute(); else player.mute(); };
+
+document.querySelectorAll('[data-seek]').forEach(function (b) {
+  b.onclick = function () { if (ready) player.seekTo(Math.max(0, player.getCurrentTime() + Number(b.dataset.seek)), true); };
+});
+$('pp').onclick = function () { if (!ready) return; if (player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo(); };
+
+$('tsToggle').onclick = function () { $('tsEdit').classList.toggle('show'); };
+$('tsSave').onclick = function () {
+  if (!vid) return;
+  set('ts:' + vid, $('tsText').value);
+  stamps = parseStamps($('tsText').value);
+  renderStamps();
+  $('tsEdit').classList.remove('show');
+  $('tsText').blur();
+};
+$('tsClear').onclick = function () {
+  if (!vid) return;
+  del('ts:' + vid); $('tsText').value = ''; stamps = []; renderStamps();
+};
+
+$('mix').onclick = function () { setMix(get('mix', '1') !== '1'); };
+
+function setClosed(c) {
+  document.body.classList.toggle('closed', c);
+  $('handleArrow').textContent = c ? '▲ 操作を出す' : '▼ 操作をかくす';
+  set('closed', c ? '1' : '0');
+}
+$('handle').onclick = function () { setClosed(!document.body.classList.contains('closed')); };
+
+setInterval(function () {
+  if (!ready || !player.getCurrentTime) return;
+  var t = player.getCurrentTime();
+  $('clock').textContent = fmt(t);
+  $('pp').textContent = player.getPlayerState() === 1 ? '停止' : '再生';
+  $('mute').classList.toggle('on', player.isMuted());
+  var idx = -1;
+  for (var i = 0; i < stamps.length; i++) { if (stamps[i].t <= t + 0.5) idx = i; }
+  var btns = $('tsList').querySelectorAll('button');
+  for (var j = 0; j < btns.length; j++) btns[j].classList.toggle('now', j === idx);
+}, 300);
+
+setClosed(get('closed', '0') === '1');
+setMix(get('mix', '1') === '1');
+
+var s = document.createElement('script');
+s.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(s);
+</script>
+</body>
+</html>
