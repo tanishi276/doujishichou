@@ -277,6 +277,10 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 .ta{display:inline-grid;flex:0 1 auto;min-width:2.5em;max-width:100%}
 .ta::after{content:attr(data-v) "\200b";visibility:hidden;white-space:pre-wrap;word-break:break-all;grid-area:1/1;font-size:18px;line-height:1.6;padding:9px 2px}
 .ta textarea{grid-area:1/1;width:100%;height:100%;word-break:break-all}
+.ta.tn{flex:1 1 4em;min-width:4em;margin-left:6px}
+.tn::after,.r .tn textarea{font-size:15px;color:var(--sub)}
+.tn textarea::placeholder{color:transparent}
+.r:focus-within .tn textarea:focus::placeholder{color:color-mix(in srgb,var(--sub) 60%,transparent)}
 .r.th .ta textarea{font-style:italic}
 .grow{flex:1 1 0;align-self:stretch}
 .cnt{position:absolute;right:8px;bottom:4px;font-size:11px;color:var(--sub);visibility:hidden;font-variant-numeric:tabular-nums}
@@ -727,7 +731,7 @@ function rowsHTML(p,pp){
     const sl=sel&&sel.pg===pp&&sel.set.has(i)?' sel':'',gr=`<button class="grip" data-g="${i}" tabindex="-1" aria-label="この行を選ぶ・ドラッグで動かす">⋮⋮</button>`;
     if(r.k==='t')h=`<div class="r t${sl}" data-row="${i}">${gr}<textarea data-i="${i}" rows="1" placeholder="${g.rows.length===1?(prefs.spread?'書きはじめる':'書きはじめる (「」か（）でセリフ)'):''}" aria-label="${pp}ページの文">${esc(r.t)}</textarea><button class="tos" data-tos="${i}" tabindex="-1" aria-label="セリフにする" title="セリフにする">「」</button><button class="x" data-x="${i}" aria-label="この行を消す" tabindex="-1">×</button></div>`;
     else{const c=charOf(p,r.who),q=r.q||'「',n=r.t.replace(/\s/g,'').length;
-      h=`<div class="r s${q==='（'?' th':''}${sl}" data-row="${i}">${gr}<button class="sp${c?'':' none'}" data-sp="${i}" style="${c?'--c:'+esc(c.c):''}" aria-label="話してるキャラを切り替え (最後のキャラの次は文になる)" tabindex="-1">${c?esc(c.name):'だれ？'}</button><button class="br qb" data-q="${i}" tabindex="-1" aria-label="かっこの種類を切り替え (「」→（）→『』)">${q}</button><div class="ta" data-v="${esc(r.t)}"><textarea data-i="${i}" rows="1" cols="1" aria-label="${c?esc(c.name)+'の':''}${q==='（'?'心の声':'セリフ'}">${esc(r.t)}</textarea></div><span class="br cl">${QC[q]}</span><span class="grow"></span><span class="cnt${n>prefs.lineMax?' over':''}">${n}</span><button class="x" data-x="${i}" aria-label="この行を消す" tabindex="-1">×</button></div>`}
+      h=`<div class="r s${q==='（'?' th':''}${sl}" data-row="${i}">${gr}<button class="sp${c?'':' none'}" data-sp="${i}" style="${c?'--c:'+esc(c.c):''}" aria-label="話してるキャラを切り替え (最後のキャラの次は文になる)" tabindex="-1">${c?esc(c.name):'だれ？'}</button><button class="br qb" data-q="${i}" tabindex="-1" aria-label="かっこの種類を切り替え (「」→（）→『』)">${q}</button><div class="ta" data-v="${esc(r.t)}"><textarea data-i="${i}" rows="1" cols="1" aria-label="${c?esc(c.name)+'の':''}${q==='（'?'心の声':'セリフ'}">${esc(r.t)}</textarea></div><span class="br cl">${QC[q]}</span><div class="ta tn" data-v="${esc(r.n||'')}"><textarea data-i="${i}" data-f="n" rows="1" cols="1" placeholder="様子・動き" aria-label="${c?esc(c.name)+'の':''}様子">${esc(r.n||'')}</textarea></div><span class="cnt${n>prefs.lineMax?' over':''}">${n}</span><button class="x" data-x="${i}" aria-label="この行を消す" tabindex="-1">×</button></div>`}
     if(pick&&pick.pg===pp&&pick.i===i){
       h+=pick.naming
         ?`<div class="pk"><input id="pkName" placeholder="新しいキャラの名前" autocomplete="off" aria-label="新しいキャラの名前"><button class="pkx" data-pkok tabindex="-1">決定</button><button class="pkx" data-pkback tabindex="-1">戻る</button></div>`
@@ -926,7 +930,7 @@ $('nextPg').onclick=()=>gotoPage(page+1,kb);
 $('pgEls').onclick=e=>{if(e.target.closest('[data-en]'))toggleMemo()};
 const curT=()=>document.activeElement?.closest?.('.paper')?document.activeElement:null;
 function focusRow(i,pos,pp=page){
-  const t=$('papers').querySelector(`.paper[data-pg="${pp}"] textarea[data-i="${i}"]`);if(!t)return;
+  const t=$('papers').querySelector(`.paper[data-pg="${pp}"] textarea[data-i="${i}"]:not([data-f])`);if(!t)return;
   if(pp!==page)setActivePage(pp);
   t.focus({preventScroll:true});
   const n=pos==='end'?t.value.length:pos==='start'?0:typeof pos==='number'?pos:null;
@@ -962,8 +966,9 @@ function confirmPick(id,text){
 function cancelPick(){const i=pick.i,pp=pick.pg;pick=null;renderName();focusRow(i,'end',pp)}
 const PAIR=/^(「」|『』|（）|\(\)|（\)|\(）)$/;
 /* 空の文の行が「」『』（）だけになったらキャラ選択。選択中に文字を打ったら、今のキャラで決定してその文字から書き始める */
+const focusNote=(i,pos='end',pp=page)=>{const t=$('papers').querySelector(`.paper[data-pg="${pp}"] textarea[data-i="${i}"][data-f="n"]`);if(!t)return;t.focus({preventScroll:true});const n=pos==='end'?t.value.length:0;t.setSelectionRange(n,n)};
 function afterInput(t){
-  if(t.dataset.i==null)return;const i=+t.dataset.i,r=pg(P(),page).rows[i];if(!r)return;
+  if(t.dataset.i==null||t.dataset.f)return;const i=+t.dataset.i,r=pg(P(),page).rows[i];if(!r)return;
   const v=t.value;
   if(pick&&pick.pg===page&&pick.i===i&&!pick.naming&&pick.mode!=='new'){r.t=v;pick=null;touch();renderName();focusRow(i,'end');return}
   if(pick&&pick.pg===page&&pick.i===i&&!pick.naming){
@@ -973,6 +978,7 @@ function afterInput(t){
     const o=pickOpts(P())[pick.sel];
     confirmPick(o.id==='__new'?(P().chars[0]?.id||''):o.id,inner);return;
   }
+  if(r.k==='s'&&!pick&&v.length&&v.endsWith(QC[r.q||'「'])&&t.selectionStart===v.length){r.t=v.slice(0,-1);t.value=r.t;t.parentElement.dataset.v=r.t;touch();updateCounts(t);focusNote(i,'end');return}
   if(r.k==='t'&&!pick&&PAIR.test(v.trim())){const c=v.trim()[0];r.t=v.trim();openPick(i,c==='『'?'『':/[（(]/.test(c)?'（':'「','new')}
 }
 function updateCounts(t){
@@ -987,6 +993,7 @@ let markT;
 PP.addEventListener('input',e=>{
   const t=e.target;if(t.dataset.i==null)return;
   const g=pg(P(),page),i=+t.dataset.i,r=g.rows[i];if(!r)return;
+  if(t.dataset.f==='n'){recordTyping('n'+page+'-'+i);r.n=t.value;g.w=todayKey();touch();t.parentElement.dataset.v=t.value;return}
   if(!(pick&&pick.pg===page&&pick.i===i)){recordTyping('r'+page+'-'+i);r.t=t.value;g.w=todayKey();touch()}
   const ta=t.parentElement;if(ta.classList.contains('ta'))ta.dataset.v=t.value;else grow(t);
   updateCounts(t);
@@ -1007,6 +1014,15 @@ PP.addEventListener('keydown',e=>{
   }
   if(t.dataset.i==null||e.isComposing||e.keyCode===229)return;
   const p=P(),R=pg(p,page).rows,i=+t.dataset.i,r=R[i];
+  if(t.dataset.f==='n'){ /* 様子の欄 */
+    const atStart=t.selectionStart===0&&t.selectionEnd===0,atEnd=t.selectionStart===t.value.length;
+    if(e.key==='Enter'&&!e.shiftKey&&!isMod(e)){e.preventDefault();record();R.splice(i+1,0,{k:'t',t:''});touch();renderName();focusRow(i+1);return}
+    if((e.key==='Backspace'||e.key==='ArrowLeft')&&atStart&&!isMod(e)&&!e.shiftKey){e.preventDefault();focusRow(i,'end');return}
+    if(e.key==='ArrowUp'&&atStart&&i>0&&!e.shiftKey){e.preventDefault();focusRow(i-1,'end');return}
+    if(e.key==='ArrowDown'&&atEnd&&i<R.length-1&&!e.shiftKey){e.preventDefault();focusRow(i+1,'end');return}
+    return;
+  }
+  if(r.k==='s'&&e.key==='ArrowRight'&&!e.shiftKey&&!isMod(e)&&t.selectionStart===t.value.length&&!pick){e.preventDefault();focusNote(i,'start');return}
   if(pick&&pick.pg===page&&pick.i===i){
     const o=pickOpts(p),n=o.length;
     if(['ArrowRight','ArrowDown'].includes(e.key)){e.preventDefault();pick.sel=(pick.sel+1)%n;renderName();focusRow(i,1)}
@@ -1062,7 +1078,7 @@ PP.addEventListener('click',e=>{
   const x=e.target.closest('[data-x]');
   if(x){const i=+x.dataset.x;record();R.splice(i,1);curRow=null;touch();renderName();toast('消したよ (⌘Z か ↶ で戻せるよ)');return}
   const row=e.target.closest('.r');
-  if(row&&e.target.tagName!=='TEXTAREA')focusRow(+row.dataset.row,'end');
+  if(row&&e.target.tagName!=='TEXTAREA'){if(row.classList.contains('s')&&!e.target.closest('.sp,.qb,.x,.grip'))focusNote(+row.dataset.row,'end');else focusRow(+row.dataset.row,'end')}
   else if(!row&&e.target.classList.contains('paper')){focusRow(R.length-1,'end')}
 });
 /* 下のボタン: 選んでる行が空ならその行を切り替え、そうでなければ下に新しい行を足す */
@@ -1269,7 +1285,7 @@ function renderSearch(){
   $('srChars').innerHTML=p.chars.map(c=>`<button data-sc="${esc(c.id)}" style="--c:${esc(c.c)}" aria-pressed="${srChar===c.id}">${esc(c.name)}</button>`).join('');
   srHits=[];
   if(q||srChar)for(let n=1;n<=p.total;n++)(p.pages[n]?.rows||[]).forEach((r,i)=>{
-    if(srChar&&!(r.k==='s'&&r.who===srChar))return;if(q&&!r.t.includes(q))return;if(!r.t.trim())return;srHits.push({n,i,r})});
+    if(srChar&&!(r.k==='s'&&r.who===srChar))return;if(q&&!(r.t+(r.n||'')).includes(q))return;if(!r.t.trim())return;srHits.push({n,i,r})});
   srSel=Math.min(srSel,Math.max(0,srHits.length-1));
   const mark=t=>q?esc(t).split(esc(q)).join(`<mark>${esc(q)}</mark>`):esc(t);
   $('srList').innerHTML=srHits.length?srHits.slice(0,300).map((h,k)=>{const c=h.r.k==='s'?charOf(p,h.r.who):null,qq=h.r.q||'「';
@@ -1325,7 +1341,7 @@ function exportText(p){
     for(const r of p.pages[n]?.rows||[]){
       if(!r.t.trim())continue;const t=r.k==='t'?r.t.replace(/^[ \t\n]+|\s+$/g,''):r.t.trim();
       if(r.k==='t'){b.push(t);continue}
-      b.push(dialogueLine(charOf(p,r.who)?.name||'',r.q||'「',t));
+      b.push(dialogueLine(charOf(p,r.who)?.name||'',r.q||'「',t)+(r.n?.trim()?r.n.trim():''));
     }
     out.push(b.join('\n'));
   }
@@ -1350,7 +1366,7 @@ const KEYS=[
   ['全体',[['⌘Z / Ctrl+Z','元に戻す'],['⌘⇧Z / Ctrl+Y','やり直し'],['Ctrl+1 / 2 / 3','プロット / 割り振り / 文字ネームへ'],['Ctrl+O','作品一覧 (開く・ファイルに保存)'],['↑ ↓ (作品一覧)','作品を選ぶ'],['← → (作品一覧)','ファイルに保存・複製・削除へ'],['Ctrl+F','検索・キャラごとのセリフ'],['Ctrl+S','書き出し'],['Ctrl+Shift+F','集中モード'],['Ctrl+/','この一覧'],['Esc','閉じる・集中モードを抜ける'],['Tab / Shift+Tab','ボタンや入力欄を順に移動']]],
   ['① プロット',[['Ctrl+Enter','箇条書きを要素にする']]],
   ['② 割り振り',[['N','新しい要素の入力欄へ'],['Enter (入力欄)','要素を追加'],['↓ (入力欄)','バーへ移動'],['↑ ↓','バーを選ぶ'],['← →','バーを移動'],['Shift+← →','右端を伸び縮み'],['Alt+← →','左端を伸び縮み'],['Alt+↑ ↓','並び順を入れ替え'],['Enter','要素を編集'],['Delete','要素を消す']]],
-  ['③ 文字ネーム',[['Enter','次の段落 (行の途中ならそこで分ける)'],['Shift+Enter','段落の中で改行'],['Backspace (段落の頭)','上の段落とつなげる'],['「」 / 『』 / （）','行の頭で打つとキャラ選択'],['← →','キャラを選ぶ'],['Enter / そのまま打つ','決定して書きはじめる'],['Tab','キャラを選び直す・文をセリフにする・セリフを文にする'],['Ctrl+Shift+K (セリフ行)','かっこを「」→（）→『』に切り替え'],['Backspace (空の行)','セリフ→文→行を削除'],['↑ ↓ (行の端)','前後の行へ'],['← → (行の端・見開き)','となりのページへ'],['Ctrl+↑ ↓','前後のページへ'],['Ctrl+Shift+D','見開きで表示'],['Ctrl+Shift+M','要素メモとプロットを横に'],['Ctrl+Shift+I','後ろにページを入れる'],['Ctrl+Shift+⌫','このページを消す'],['Ctrl+Shift+↑ ↓','このページを前へ・後ろへ'],['Alt+↑ ↓ (ページ一覧)','ページを並べ替え'],['Shift+↑ ↓ (行の端)','行をまとめて選ぶ'],['Alt+↑ ↓ (選択中)','選んだ行を上下に動かす'],['Ctrl+Alt+↑ ↓ (選択中)','選んだ行を前・次のページへ'],['Ctrl+P (選択中)','選んだ行を◯pへ'],['Delete (選択中)','選んだ行を消す'],['Esc / Enter (選択中)','選ぶのをやめる'],['Ctrl+Shift+N','付せん'],['Ctrl+Shift+C','このページのセリフだけコピー'],['Ctrl+Shift+R','ラフ画像をつける・差しかえる'],['Ctrl+Shift+S','今の版を保存']]]
+  ['③ 文字ネーム',[['Enter','次の段落 (行の途中ならそこで分ける)'],['Shift+Enter','段落の中で改行'],['Backspace (段落の頭)','上の段落とつなげる'],['「」 / 『』 / （）','行の頭で打つとキャラ選択'],['← →','キャラを選ぶ'],['Enter / そのまま打つ','決定して書きはじめる'],['Tab','キャラを選び直す・文をセリフにする・セリフを文にする'],['Ctrl+Shift+K (セリフ行)','かっこを「」→（）→『』に切り替え'],['」 か → (セリフの終わり)','うしろの「様子」の欄へ'],['← / Backspace (様子の頭)','セリフに戻る'],['Backspace (空の行)','セリフ→文→行を削除'],['↑ ↓ (行の端)','前後の行へ'],['← → (行の端・見開き)','となりのページへ'],['Ctrl+↑ ↓','前後のページへ'],['Ctrl+Shift+D','見開きで表示'],['Ctrl+Shift+M','要素メモとプロットを横に'],['Ctrl+Shift+I','後ろにページを入れる'],['Ctrl+Shift+⌫','このページを消す'],['Ctrl+Shift+↑ ↓','このページを前へ・後ろへ'],['Alt+↑ ↓ (ページ一覧)','ページを並べ替え'],['Shift+↑ ↓ (行の端)','行をまとめて選ぶ'],['Alt+↑ ↓ (選択中)','選んだ行を上下に動かす'],['Ctrl+Alt+↑ ↓ (選択中)','選んだ行を前・次のページへ'],['Ctrl+P (選択中)','選んだ行を◯pへ'],['Delete (選択中)','選んだ行を消す'],['Esc / Enter (選択中)','選ぶのをやめる'],['Ctrl+Shift+N','付せん'],['Ctrl+Shift+C','このページのセリフだけコピー'],['Ctrl+Shift+R','ラフ画像をつける・差しかえる'],['Ctrl+Shift+S','今の版を保存']]]
 ];
 $('kl').innerHTML=KEYS.map(([h,l])=>`<h4>${h}</h4>`+l.map(([k,d])=>`<div><span>${d}</span><kbd>${k}</kbd></div>`).join('')).join('');
 const openKeys=()=>{open('keysOv');$('keysOk').focus()};
@@ -1463,7 +1479,7 @@ function saveVersion(){
   if(p.versions.length>30)p.versions.length=30;
   touch(p);toast(`「${name}」を保存したよ`);renderVersions();
 }
-function pageLines(s,n){return (s.pages[n]?.rows||[]).filter(r=>r.t.trim()).map(r=>{const t=r.t.trim();if(r.k==='t')return t;return dialogueLine((s.chars||[]).find(c=>c.id===r.who)?.name||'',r.q||'「',t)})}
+function pageLines(s,n){return (s.pages[n]?.rows||[]).filter(r=>r.t.trim()).map(r=>{const t=r.t.trim();if(r.k==='t')return t;return dialogueLine((s.chars||[]).find(c=>c.id===r.who)?.name||'',r.q||'「',t)+(r.n?.trim()?r.n.trim():'')})}
 function diff(a,b){
   const m=a.length,n=b.length,D=Array.from({length:m+1},()=>new Array(n+1).fill(0));
   for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)D[i][j]=a[i]===b[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
