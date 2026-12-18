@@ -482,7 +482,7 @@ body.focus .composer:hover,body.focus .composer:focus-within{opacity:1}
   <h3 style="font-size:16px;margin:22px 0 10px">セリフの文字数の目安</h3>
   <div class="row"><label class="row" style="gap:6px">セリフ1つ <input id="pfLine" type="number" min="5" max="200" inputmode="numeric" style="width:84px"> 字まで</label><label class="row" style="gap:6px">1ページ <input id="pfPage" type="number" min="20" max="2000" inputmode="numeric" style="width:96px"> 字まで</label></div>
   <p class="muted" style="margin:6px 0 0">こえると数字が赤くなるだけで、書くのは止めないよ</p>
-  <div class="acts"><span class="muted" style="font-size:12px">ネーム帳 2026-12-18i</span><button class="pri" id="thOk">閉じる</button></div>
+  <div class="acts"><span class="muted" style="font-size:12px">ネーム帳 2026-12-18j</span><button class="pri" id="thOk">閉じる</button></div>
 </div></div>
 
 <style>
@@ -770,7 +770,7 @@ function rowsHTML(p,pp){
     const sl=sel&&sel.pg===pp&&sel.set.has(i)?' sel':'',gr=`<button class="grip" data-g="${i}" tabindex="-1" aria-label="この行を選ぶ・ドラッグで動かす">⋮⋮</button>`;
     if(r.k==='t')h=`<div class="r t${sl}" data-row="${i}">${gr}<textarea data-i="${i}" rows="1" placeholder="${g.rows.length===1?(prefs.spread?'書きはじめる':'書きはじめる (「」か（）でセリフ)'):''}" aria-label="${pp}ページの文">${esc(r.t)}</textarea><button class="tos" data-tos="${i}" tabindex="-1" aria-label="セリフにする" title="セリフや心の声にする">「」</button><button class="x" data-x="${i}" aria-label="この行を消す" tabindex="-1">×</button></div>`;
     else{const c=charOf(p,r.who),q=r.q||'「',n=r.t.replace(/\s/g,'').length;
-      h=`<div class="r s${q==='（'?' th':''}${sl}" data-row="${i}">${gr}<button class="sp${c?'':' none'}" data-sp="${i}" style="${c?'--c:'+esc(c.c):''}" aria-label="話してるキャラを切り替え (最後のキャラの次は文になる)" tabindex="-1">${c?esc(c.name):'だれ？'}</button><button class="br qb" data-q="${i}" tabindex="-1" aria-label="かっこの種類・文に変える">${q}</button><div class="ta" data-v="${esc(r.t)}"><textarea data-i="${i}" rows="1" cols="1" aria-label="${c?esc(c.name)+'の':''}${q==='（'?'心の声':'セリフ'}">${esc(r.t)}</textarea></div><span class="br cl">${QC[q]}</span><div class="ta tn" data-v="${esc(r.n||'')}"><textarea data-i="${i}" data-f="n" rows="1" cols="1" placeholder="様子・動き" aria-label="${c?esc(c.name)+'の':''}様子">${esc(r.n||'')}</textarea></div><span class="cnt${n>prefs.lineMax?' over':''}">${n}</span><button class="x" data-x="${i}" aria-label="この行を消す" tabindex="-1">×</button></div>`}
+      h=`<div class="r s${q==='（'?' th':''}${sl}" data-row="${i}">${gr}<button class="sp${c?'':' none'}" data-sp="${i}" style="${c?'--c:'+esc(c.c):''}" aria-label="話してるキャラを切り替え" tabindex="-1">${c?esc(c.name):'だれ？'}</button><button class="br qb" data-q="${i}" tabindex="-1" aria-label="かっこの種類・文に変える">${q}</button><div class="ta" data-v="${esc(r.t)}"><textarea data-i="${i}" rows="1" cols="1" aria-label="${c?esc(c.name)+'の':''}${q==='（'?'心の声':'セリフ'}">${esc(r.t)}</textarea></div><span class="br cl">${QC[q]}</span><div class="ta tn" data-v="${esc(r.n||'')}"><textarea data-i="${i}" data-f="n" rows="1" cols="1" placeholder="様子・動き" aria-label="${c?esc(c.name)+'の':''}様子">${esc(r.n||'')}</textarea></div><span class="cnt${n>prefs.lineMax?' over':''}">${n}</span><button class="x" data-x="${i}" aria-label="この行を消す" tabindex="-1">×</button></div>`}
     if(kindPick&&kindPick.pg===pp&&kindPick.i===i){const cur=r.k==='t'?'t':(r.q||'「');
       h+=`<div class="pk kp">${[['「','「」セリフ'],['（','（）心の声'],['『','『』'],['t','文']].map(([k,l])=>`<button tabindex="-1" data-kind="${k}" aria-selected="${k===cur}">${l}</button>`).join('')}<button class="pkx" data-kindx tabindex="-1">やめる</button></div>`}
     if(pick&&pick.pg===pp&&pick.i===i){
@@ -1135,7 +1135,7 @@ PP.addEventListener('click',e=>{
   if(s){const i=+s.dataset.sp,r=R[i],ids=p.chars.map(c=>c.id);
     if(!ids.length){openChEd();return}
     const k=ids.indexOf(r.who);record();
-    if(k===ids.length-1){R[i]={k:'t',t:r.t};toast('文にしたよ')}else r.who=ids[k+1];
+    r.who=ids[(k+1)%ids.length];
     touch();renderName();if(kb)focusRow(i,'end');return}
   const x=e.target.closest('[data-x]');
   if(x){const i=+x.dataset.x;record();R.splice(i,1);curRow=null;touch();renderName();toast('消したよ (⌘Z か ↶ で戻せるよ)');return}
@@ -1766,7 +1766,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 </script>
 <script>
 /* オフライン版の更新: 新しい版が来たら自動で開き直す */
-(function(){var V="f96405072d";
+(function(){var V="484028c879";
 if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
 var reg=null,busy=false,rl=false;
 function reload(){if(rl)return;rl=true;location.reload()}
