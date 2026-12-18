@@ -68,9 +68,9 @@ nav button[aria-selected=true]{background:var(--paper);color:var(--ink);box-shad
   </div>
   <span id="status">読み込み中…</span>
   <nav role="tablist">
-    <button role="tab" data-tab="plot">① プロット</button>
-    <button role="tab" data-tab="assign">② 割り振り</button>
-    <button role="tab" data-tab="name">③ 文字ネーム</button>
+    <button role="tab" data-tab="plot"><span class="tno">① </span>プロット</button>
+    <button role="tab" data-tab="assign"><span class="tno">② </span>割り振り</button>
+    <button role="tab" data-tab="name"><span class="tno">③ </span>文字ネーム</button>
   </nav>
 </header>
 
@@ -117,7 +117,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 80px}
 .assignWrap.withPlot{grid-template-columns:minmax(0,1fr) 300px}
 #plotSide{display:none;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;height:75vh;position:sticky;top:96px}
 .sideh{font-size:12px;color:var(--sub);margin:0 0 4px;font-weight:700}
-.plotEd{display:block;flex:1;width:100%;border:0;background:transparent;padding:4px 6px;resize:none;overflow:auto;font-size:15px;line-height:1.7;min-height:8em;border-radius:6px;-webkit-overflow-scrolling:touch}
+.plotEd{display:block;flex:1;width:100%;border:0;background:transparent;padding:4px 6px;resize:none;overflow:auto;font-size:16px;line-height:1.7;min-height:8em;border-radius:6px;-webkit-overflow-scrolling:touch}
 .plotEd:focus{outline:none;background:var(--accSoft)}
 .withPlot #plotSide{display:flex}
 @media(max-width:900px){.assignWrap.withPlot{grid-template-columns:1fr}#plotSide{position:static;height:40vh}}
@@ -198,7 +198,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 80px}
 .nchip.all{background:transparent;color:var(--sub);border-color:var(--line)}
 #notes{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px 8px;margin:4px 0 6px;display:flex;flex-direction:column;gap:2px}
 .nt1{display:flex;align-items:center;gap:6px}
-.nt1 input,#ntNew{flex:1;border:0;background:transparent;min-height:38px;padding:4px 6px;font-size:15px}
+.nt1 input,#ntNew{flex:1;border:0;background:transparent;min-height:38px;padding:4px 6px;font-size:16px}
 .nt1.done input{color:var(--sub);text-decoration:line-through}
 .ntc{width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:1.5px solid var(--sub);background:transparent;font-size:13px;color:var(--acc);line-height:1}
 .ntc[aria-pressed=true]{border-color:var(--acc)}
@@ -258,11 +258,11 @@ body.selmode .r textarea{pointer-events:none}
 .r.sel{background:color-mix(in srgb,var(--acc) 26%,var(--paper))!important;box-shadow:inset 3px 0 0 var(--acc)}
 .r.sel .grip{opacity:1;color:var(--acc)}
 #papers:focus{outline:none}
-.selbar{position:sticky;bottom:12px;margin-top:12px;background:var(--bar);border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));border-radius:14px;padding:5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;box-shadow:0 6px 18px #00000014}
+.selbar{position:sticky;bottom:calc(12px + var(--kb,0px) + env(safe-area-inset-bottom,0px));margin-top:12px;background:var(--bar);border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));border-radius:14px;padding:5px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;box-shadow:0 6px 18px #00000014}
 .selbar .n{font-size:13px;font-weight:700;padding:0 10px}
 .selbar button{min-height:38px;padding:0 12px;border:0;border-radius:10px;background:transparent;font-size:14px}
 .selbar button:hover,.selbar button:focus-visible{background:var(--accSoft)}
-.selbar input{width:64px;min-height:38px;padding:4px 8px;text-align:center}
+.selbar input{width:64px;min-height:38px;padding:4px 8px;text-align:center;font-size:16px}
 .selbar .done{margin-left:auto;font-weight:700;color:var(--acc)}
 #dropLine{position:fixed;height:3px;border-radius:2px;background:var(--acc);pointer-events:none;display:none;z-index:40}
 #pageList button.droppg{box-shadow:inset 0 0 0 2px var(--acc)}
@@ -281,7 +281,7 @@ body.dragging,body.dragging :not(input):not(textarea){cursor:grabbing!important;
 .ta::after{content:attr(data-v) "\200b";visibility:hidden;white-space:pre-wrap;word-break:break-all;grid-area:1/1;font-size:18px;line-height:1.6;padding:9px 2px}
 .ta textarea{grid-area:1/1;width:100%;height:100%;word-break:break-all}
 .ta.tn{flex:1 1 4em;min-width:4em;margin-left:6px}
-.tn::after,.r .tn textarea{font-size:15px;color:var(--sub)}
+.tn::after,.r .tn textarea{font-size:16px;color:var(--sub)}
 .tn textarea::placeholder{color:transparent}
 .r:focus-within .tn textarea:focus::placeholder{color:color-mix(in srgb,var(--sub) 60%,transparent)}
 .r.th .ta textarea{font-style:italic}
@@ -302,7 +302,7 @@ body.dragging,body.dragging :not(input):not(textarea){cursor:grabbing!important;
 .r:focus-within .tos{visibility:visible}
 .r.t{padding-right:76px}
 .hint{margin:10px 0 0;font-size:12px;color:var(--sub);opacity:.8}
-.composer{position:sticky;bottom:12px;margin-top:12px;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:5px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;box-shadow:0 6px 18px #00000012}
+.composer{position:sticky;bottom:calc(12px + var(--kb,0px) + env(safe-area-inset-bottom,0px));margin-top:12px;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:5px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;box-shadow:0 6px 18px #00000012}
 .composer button{border:0;border-radius:10px;font-weight:900;font-size:14px;color:var(--ink);background:color-mix(in srgb,var(--c) var(--mix),var(--paper));min-height:38px;padding:0 14px}
 .composer .tx{background:var(--line)}
 .composer .nl{background:transparent;color:var(--sub);font-weight:400;font-size:13px;border:1px solid var(--line)}
@@ -315,8 +315,8 @@ body.dragging,body.dragging :not(input):not(textarea){cursor:grabbing!important;
 #memoPanel .me b{display:block;font-size:14px}
 #memoPanel .me p{margin:2px 0 0;color:var(--sub);white-space:pre-wrap}
 #memoPanel .pl{flex:1;display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
-#memoPanel .plotEd{font-size:14px;color:var(--ink)}
-#menu{position:absolute;right:0;top:52px;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0000001f;padding:6px;min-width:270px;display:none}
+#memoPanel .plotEd{font-size:16px;color:var(--ink)}
+#menu{position:absolute;right:0;top:52px;z-index:30;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0000001f;padding:6px;min-width:270px;display:none}
 #menu.on{display:block}
 #menu button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:16px;border:0;background:transparent;min-height:42px;padding:0 12px;text-align:left;border-radius:9px}
 #menu button:hover,#menu button:focus-visible{background:var(--accSoft);outline:0}
@@ -340,6 +340,36 @@ body.focus .composer{opacity:.4}
 body.focus .composer:hover,body.focus .composer:focus-within{opacity:1}
 @media(max-width:900px){.nameWrap.memo{grid-template-columns:140px minmax(0,1fr)}.memo #memoPanel{grid-column:1/-1;position:static;height:50vh}}
 @media(max-width:900px){.spread .r{padding-right:26px}.spread .r.t{padding-right:56px}.spread .sp{width:46px;font-size:11px;padding:0 4px}.spread .r.s .sp{margin-right:6px}.spread .r textarea,.spread .br,.spread .qb,.spread .ta::after{font-size:16px}.spread .paper{padding:10px 6px}}
+
+/* ---- スマホ (幅760px以下) ---- */
+@media(max-width:760px){
+  header{position:static;padding:6px 10px;gap:6px}
+  header h1,#status,.tno{display:none}
+  #projB{flex:1;max-width:none;min-width:0}
+  .hgrp button{min-width:40px;padding:0 8px}
+  nav{width:100%;margin:0}nav button{flex:1;padding:0 4px;font-size:15px;white-space:nowrap}
+  main{padding:10px 10px 60px}
+  .pgHead{gap:2px;margin-bottom:4px}.pgHead h2{font-size:36px}
+  #pgMeta{gap:6px;font-size:12px;margin-left:6px;white-space:nowrap;overflow:hidden}
+  .paper{padding:10px 8px 6px 34px!important;min-height:40vh}
+  .grip{left:-30px}
+  .r.s{display:grid;grid-template-columns:60px max-content minmax(0,max-content) max-content 1fr;align-items:start;column-gap:0}
+  .r.s .sp{grid-column:1;margin-right:8px}
+  .r.s .qb{grid-column:2}.r.s .ta:not(.tn){grid-column:3;max-width:none}.r.s .cl{grid-column:4}
+  .r.s .ta.tn{grid-column:2/-1;grid-row:2;margin:0 0 4px}
+  .r.s .tn textarea,.r.s .tn::after{min-height:0;padding-top:0;padding-bottom:4px}
+  .r.s:not(:focus-within) .tn[data-v=""]{display:none}
+  .sp{width:60px;font-size:12px}
+  .composer,.selbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .composer button,.selbar button{flex:none;min-height:44px}
+  .composer .ed{margin-left:0}
+  .selbar .n .muted,.selbar #selTo,.selbar [data-sa=to]{display:none}
+  #menu .mrow{flex-wrap:wrap}#menu .mrow button{white-space:nowrap}
+  .mspread{display:none!important}
+  #memoPanel{height:auto!important;max-height:60vh}
+  .prl{max-height:55vh}
+}
+@media(max-height:500px) and (max-width:1000px){header{position:static}#side{position:static}}
 @media(max-width:760px){.nameWrap,.nameWrap.memo{grid-template-columns:1fr}#side{position:static}#pageList{flex-direction:row;overflow-x:auto}#pageList button{flex:none}#pageList .dots{display:none}.pgHead h2{font-size:40px}.paper{padding:12px}.sp{width:64px}.papers.spread{grid-template-columns:1fr 1fr;gap:8px}}
 </style>
 <section class="view" id="v-name">
@@ -448,7 +478,7 @@ body.focus .composer:hover,body.focus .composer:focus-within{opacity:1}
   <h3 style="font-size:16px;margin:22px 0 10px">セリフの文字数の目安</h3>
   <div class="row"><label class="row" style="gap:6px">セリフ1つ <input id="pfLine" type="number" min="5" max="200" inputmode="numeric" style="width:84px"> 字まで</label><label class="row" style="gap:6px">1ページ <input id="pfPage" type="number" min="20" max="2000" inputmode="numeric" style="width:96px"> 字まで</label></div>
   <p class="muted" style="margin:6px 0 0">こえると数字が赤くなるだけで、書くのは止めないよ</p>
-  <div class="acts"><span class="muted" style="font-size:12px">ネーム帳 2026-12-18f</span><button class="pri" id="thOk">閉じる</button></div>
+  <div class="acts"><span class="muted" style="font-size:12px">ネーム帳 2026-12-18g</span><button class="pri" id="thOk">閉じる</button></div>
 </div></div>
 
 <style>
@@ -754,8 +784,8 @@ function renderName(){
   $('pgTitle').innerHTML=`${page}<small>p</small>`;
   $('pgMeta').innerHTML=metaHTML(p,page);$('meta2').innerHTML=noteChip(p,page);renderNotes();renderRough();
   $('pgEls').innerHTML=on.map(e=>`<button class="ec" data-en style="--c:${esc(e.c)}" title="メモを横に出す">${esc(e.name)}</button>`).join('');
-  const list=prefs.spread?spreadOf(p,page):[page];
-  $('papers').className='papers'+(prefs.spread?' spread':'');
+  const sp=prefs.spread&&innerWidth>760,list=sp?spreadOf(p,page):[page];
+  $('papers').className='papers'+(sp?' spread':'');
   $('papers').innerHTML=list.map((pp,k)=>{
     if(pp==null)return `<div class="pcol"></div>`;
     const lab=prefs.spread?`<div class="plab">${sideIcon(p,pp)}${pp}p<span style="font-weight:400">・セリフ ${pageChars(p,pp)}字</span></div>`:'';
@@ -916,7 +946,7 @@ function openEl(i){
   const e=P().els[i];if(!e)return;editEl=e;elRec=false;
   $('eName').value=e.name;$('eNote').value=e.note;$('eS').value=e.s;$('eE').value=e.e;
   $('eSw').innerHTML=COLORS.map((c,k)=>`<button style="background:${c}" data-c="${c}" role="radio" aria-label="色${k+1}" aria-checked="${c===e.c}" aria-pressed="${c===e.c}" tabindex="${c===e.c||(!COLORS.includes(e.c)&&k===0)?0:-1}"></button>`).join('');
-  open('elOv');$('eName').focus();
+  open('elOv');if(kb)$('eName').focus();else $('eOk').focus({preventScroll:true});
 }
 const elEdit=()=>{if(!elRec){record();elRec=true}};
 function elChanged(){touch();if(tab==='assign')renderAssign()}
@@ -1242,6 +1272,16 @@ addEventListener('pointerup',()=>{
 });
 addEventListener('pointercancel',()=>{if(rdrag){rdrag=null;document.body.classList.remove('dragging');$('dropLine').style.display='none'}});
 
+/* 画面のキーボードが出たら、下のバーをその上に持ち上げて、書いてる行が隠れないようにする */
+if(window.visualViewport){const vv=visualViewport;const fit=()=>{const kbH=Math.max(0,innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty('--kb',kbH>60?kbH+'px':'0px');
+  const a=document.activeElement;if(kbH>60&&a&&a.closest&&a.closest('.r')){const r=a.closest('.r').getBoundingClientRect(),bar=($('composer').offsetHeight||50)+20,lim=vv.height+vv.offsetTop-bar;if(r.bottom>lim)scrollBy(0,r.bottom-lim);else if(r.top<vv.offsetTop+8)scrollBy(0,r.top-vv.offsetTop-8)}};
+  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);PP.addEventListener('input',()=>{if(innerHeight-vv.height>60)fit()});PP.addEventListener('focusin',()=>setTimeout(fit,300))}
+/* スマホ: 紙を左右にスワイプしてページをめくる (右へで次、左へで前。漫画と同じ向き) */
+{let sw=null;
+  PP.addEventListener('touchstart',e=>{if(innerWidth>760||sel||rdrag||e.touches.length!==1||e.target.closest('.grip,.pk'))return;const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
+  PP.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t;sw=null;
+    if(dt<600&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2){const n=page+(dx>0?1:-1);if(n>=1&&n<=P().total){gotoPage(n,false);toast(n+'p')}}},{passive:true});}
+
 /* ---------- 見開き・メモ・集中モード ---------- */
 function toggleSpread(){prefs.spread=!prefs.spread;savePrefs();const r=curRow;renderName();if(kb)focusRow(r??0,'end');toast(prefs.spread?'見開きで表示':'1ページずつ表示')}
 function toggleMemo(){prefs.memo=!prefs.memo;savePrefs();const a=curT(),r=curRow;renderName();if(a||kb)focusRow(r??0,'end')}
@@ -1269,7 +1309,7 @@ function deletePage(n){
 /* メニュー: 1行ずつの項目と、ページ操作をまとめた1行 */
 const MENU=()=>[
   ...(document.body.classList.contains('focus')?[['row','',[['↶ 元に戻す','Ctrl+Z',undo],['↷ やり直し','Ctrl+Shift+Z',redo]]]]:[]),
-  ['見開きで表示','Ctrl+Shift+D',toggleSpread,prefs.spread],
+  ...(innerWidth>760?[['見開きで表示','Ctrl+Shift+D',toggleSpread,prefs.spread]]:[]),
   ['要素メモとプロットを横に','Ctrl+Shift+M',toggleMemo,prefs.memo],
   ['集中モード','Ctrl+Shift+F',()=>toggleFocus(),document.body.classList.contains('focus')],
   ['付せん','Ctrl+Shift+N',toggleNotes,prefs.notes],
@@ -1291,7 +1331,10 @@ function openMenu(){
     const chk=x[3]!=null;
     return `<button role="${chk?'menuitemcheckbox':'menuitem'}"${chk?` aria-checked="${!!x[3]}"`:''} data-mi="${k}"><span>${x[0]}</span><span class="mr">${x[1]?`<kbd class="kbonly">${x[1]}</kbd>`:''}${chk?`<span class="mck">${x[3]?'オン':''}</span>`:''}</span></button>`;
   }).join('');
-  m.classList.add('on');$('menuB').setAttribute('aria-expanded','true');m.querySelector('button').focus();
+  m.classList.add('on');$('menuB').setAttribute('aria-expanded','true');
+  if(innerWidth<=760){const b=$('menuB').getBoundingClientRect();Object.assign(m.style,{position:'fixed',left:'8px',right:'8px',top:Math.round(b.bottom+4)+'px',minWidth:'0'})}else Object.assign(m.style,{position:'',left:'',right:'',top:'',minWidth:''});
+  m.style.maxHeight=Math.max(200,innerHeight-m.getBoundingClientRect().top-10)+'px';
+  m.querySelector('button').focus({preventScroll:true});
 }
 function closeMenu(back){$('menu').classList.remove('on');$('menuB').setAttribute('aria-expanded','false');if(back)$('menuB').focus()}
 $('menuB').onclick=()=>$('menu').classList.contains('on')?closeMenu():openMenu();
@@ -1335,7 +1378,7 @@ $('srList').onclick=e=>{const b=e.target.closest('[data-sh]');if(b)jumpHit(+b.da
 
 /* ---------- characters ---------- */
 let chRec=false,chBack=null;
-function openChEd(){chRec=false;chBack=curRow;renderChEd();renderChImport();open('chOv');($('chList').querySelector('input')||$('chAdd')).focus()}
+function openChEd(){chRec=false;chBack=curRow;renderChEd();renderChImport();open('chOv');if(kb)($('chList').querySelector('input')||$('chAdd')).focus();else $('chOk').focus({preventScroll:true})}
 const chEdit=()=>{if(!chRec){record();chRec=true}};
 function renderChEd(){
   const p=P();
@@ -1711,7 +1754,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 </script>
 <script>
 /* オフライン版の更新: 新しい版が来たら自動で開き直す */
-(function(){var V="b5b68655da";
+(function(){var V="7b1557e06d";
 if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
 var reg=null,busy=false,rl=false;
 function reload(){if(rl)return;rl=true;location.reload()}
