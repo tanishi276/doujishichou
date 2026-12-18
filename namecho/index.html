@@ -1696,18 +1696,19 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 }
 </script>
 <script>
-/* オフライン版の更新: 自動で開き直すと古いiPadで文字が打てなくなることがあるので、知らせるだけにする。
-   次にアプリを閉じて開いたとき、新しい版が読みこまれる */
+/* オフライン版の更新: 新しい版が来たら自動で開き直す */
 (function(){var V="7d4e779418";
 if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
-addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});check()});
-var told=false,busy=false;
-function check(){if(told||busy||!navigator.onLine)return;busy=true;
+var reg=null,busy=false,rl=false;
+function reload(){if(rl)return;rl=true;location.reload()}
+addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){reg=r;r.update()}).catch(function(){});check()});
+navigator.serviceWorker.addEventListener('controllerchange',reload);
+function check(){if(busy||!navigator.onLine)return;busy=true;
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){busy=false;
-    if(j&&j.v&&j.v!==V){told=true;var t=document.getElementById('toast');if(t){t.textContent='新しい版があるよ。アプリを閉じて開き直すと入れかわるよ';t.classList.add('on');setTimeout(function(){t.classList.remove('on')},6000)}}
+    if(j&&j.v&&j.v!==V){if(reg)reg.update();try{if(sessionStorage.getItem('nt-upd')===j.v)return;sessionStorage.setItem('nt-upd',j.v)}catch(e){};reload()}
   }).catch(function(){busy=false})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
-setInterval(check,15*60*1000);
+addEventListener('pageshow',check);addEventListener('online',check);setInterval(check,15*60*1000);
 })();
 </script>
 </body>
