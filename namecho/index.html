@@ -308,13 +308,17 @@ body.dragging,body.dragging :not(input):not(textarea){cursor:grabbing!important;
 .composer .nl{background:transparent;color:var(--sub);font-weight:400;font-size:13px;border:1px solid var(--line)}
 .composer .ed{background:transparent;color:var(--sub);font-weight:400;font-size:13px;margin-left:auto}
 #memoPanel{display:none;flex-direction:column;position:sticky;top:96px;height:calc(100vh - 116px);font-size:14px}
-#memoEls{flex:none;max-height:40%;overflow:auto}
+#memoEls{flex:1 1 0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .memo #memoPanel{display:flex}
 #memoPanel h4{font-size:12px;color:var(--sub);margin:0 0 6px;font-weight:700}
-#memoPanel .me{border-left:3px solid var(--c);padding:2px 0 2px 10px;margin-bottom:10px}
+#memoPanel .me{border-left:3px solid var(--c);padding:2px 4px 2px 10px;margin-bottom:8px;opacity:.55}
+#memoPanel .me.on{opacity:1}
+#memoPanel .me .mh{display:flex;align-items:baseline;gap:8px}
+#memoPanel .me .mh b{flex:1;min-width:0}
+#memoPanel .me .mr{flex:none;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
 #memoPanel .me b{display:block;font-size:14px}
 #memoPanel .me p{margin:2px 0 0;color:var(--sub);white-space:pre-wrap}
-#memoPanel .pl{flex:1;display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+#memoPanel .pl{flex:2 1 0;display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
 #memoPanel .plotEd{font-size:16px;color:var(--ink)}
 #menu{position:absolute;right:0;top:52px;z-index:30;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0000001f;padding:6px;min-width:270px;display:none}
 #menu.on{display:block}
@@ -478,7 +482,7 @@ body.focus .composer:hover,body.focus .composer:focus-within{opacity:1}
   <h3 style="font-size:16px;margin:22px 0 10px">セリフの文字数の目安</h3>
   <div class="row"><label class="row" style="gap:6px">セリフ1つ <input id="pfLine" type="number" min="5" max="200" inputmode="numeric" style="width:84px"> 字まで</label><label class="row" style="gap:6px">1ページ <input id="pfPage" type="number" min="20" max="2000" inputmode="numeric" style="width:96px"> 字まで</label></div>
   <p class="muted" style="margin:6px 0 0">こえると数字が赤くなるだけで、書くのは止めないよ</p>
-  <div class="acts"><span class="muted" style="font-size:12px">ネーム帳 2026-12-18g</span><button class="pri" id="thOk">閉じる</button></div>
+  <div class="acts"><span class="muted" style="font-size:12px">ネーム帳 2026-12-18h</span><button class="pri" id="thOk">閉じる</button></div>
 </div></div>
 
 <style>
@@ -798,7 +802,7 @@ function renderName(){
   renderSelbar();
   $('nameWrap').classList.toggle('memo',prefs.memo);
   if(prefs.memo){
-    $('memoEls').innerHTML=`<h4>${page}p の要素</h4>${on.length?on.map(e=>`<div class="me" style="--c:${esc(e.c)}"><b>${esc(e.name)}</b>${e.note?`<p>${esc(e.note)}</p>`:''}</div>`).join(''):'<p class="muted">まだ割り振ってないよ</p>'}`;syncPlotEds();
+    renderMemoEls(P());syncPlotEds();
   }
   renderPageList();
 }
@@ -815,7 +819,11 @@ function setActivePage(n){
 /* 横に出したプロットも直接直せる (どこで直しても同じプロット) */
 function syncPlotEds(){const v=P().plot||'';for(const id of ['plotSideT','memoPlotT']){const t=$(id);if(document.activeElement!==t&&t.value!==v)t.value=v}}
 for(const id of ['plotSideT','memoPlotT'])$(id).addEventListener('input',e=>{recordTyping('plot');P().plot=e.target.value;touch()});
-function renderNameMemoOnly(){const p=P(),on=elsOn(p,page);$('memoEls').innerHTML=`<h4>${page}p の要素</h4>${on.length?on.map(e=>`<div class="me" style="--c:${esc(e.c)}"><b>${esc(e.name)}</b>${e.note?`<p>${esc(e.note)}</p>`:''}</div>`).join(''):'<p class="muted">まだ割り振ってないよ</p>'}`;syncPlotEds()}
+/* 横のパネルの要素: 全部をページ順に並べて、右に何ページからか。今のページの要素は濃く、メモも出す */
+function renderMemoEls(p){const box=$('memoEls'),on=new Set(elsOn(p,page).map(e=>e.id)),els=[...p.els].sort((a,b)=>a.s-b.s||a.e-b.e);
+  box.innerHTML=`<h4>要素</h4>${els.length?els.map(e=>`<div class="me${on.has(e.id)?' on':''}" style="--c:${esc(e.c)}"><div class="mh"><b>${esc(e.name||'？')}</b><span class="mr">${e.s===e.e?e.s+'p':e.s+'–'+e.e+'p'}</span></div>${on.has(e.id)&&e.note?`<p>${esc(e.note)}</p>`:''}</div>`).join(''):'<p class="muted">要素はまだないよ</p>'}`;
+  const f=box.querySelector('.me.on');if(f){const br=box.getBoundingClientRect(),fr=f.getBoundingClientRect();if(fr.top<br.top||fr.bottom>br.bottom)box.scrollTop+=fr.top-br.top-24}}
+function renderNameMemoOnly(){renderMemoEls(P());syncPlotEds()}
 let lastPid=null;
 function renderAll(){
   if(S.cur!==lastPid){lastPid=S.cur;sel=null;pick=null;document.body.classList.remove('selmode','dragging')}
@@ -1158,7 +1166,7 @@ function startSel(i,fromKeys){
   sel={pg:page,set:new Set([i]),anchor:i,head:i};document.body.classList.add('selmode');pick=null;
   renderName();if(fromKeys||kb)$('papers').focus({preventScroll:true});
 }
-function endSel(focusBack=true){
+function endSel(focusBack=true){{const t=$('selTo');if(t&&document.activeElement===t){t.blur();t.value=''}}
   if(!sel)return;const pp=sel.pg,h=sel.head;sel=null;document.body.classList.remove('selmode');
   renderName();if(focusBack&&kb)focusRow(Math.min(h,pg(P(),pp).rows.length-1),'end',pp);
 }
@@ -1171,7 +1179,7 @@ function toggleSel(pp,i){
 function renderSelbar(){
   const on=!!sel&&tab==='name';$('selbar').style.display=on?'':'none';$('composer').style.display=on?'none':'';
   if(!on)return;const p=P(),n=sel.set.size;
-  $('selbar').innerHTML=`<span class="n">${n}行を選択中<span class="muted" style="font-weight:400"> ・ 書くときは「完了」</span></span><button data-sa="up" title="上へ (Alt+↑)" aria-label="上へ">↑</button><button data-sa="down" title="下へ (Alt+↓)" aria-label="下へ">↓</button><button data-sa="prev"${sel.pg<=1?' disabled':''} title="前のページのいちばん下へ (Ctrl+Alt+↑)">前のページへ</button><button data-sa="next"${sel.pg>=p.total?' disabled':''} title="次のページのいちばん上へ (Ctrl+Alt+↓)">次のページへ</button><input id="selTo" type="number" min="1" max="${p.total}" inputmode="numeric" placeholder="◯p" aria-label="動かす先のページ"><button data-sa="to">へ移動</button><button data-sa="del" style="color:var(--red)">消す</button><button class="done" data-sa="done">完了</button>`;
+  $('selbar').innerHTML=`<span class="n">${n}行を選択中<span class="muted" style="font-weight:400"> ・ 書くときは「完了」</span></span><button data-sa="up" title="上へ (Alt+↑)" aria-label="上へ">↑</button><button data-sa="down" title="下へ (Alt+↓)" aria-label="下へ">↓</button><button data-sa="prev"${sel.pg<=1?' disabled':''} title="前のページのいちばん下へ (Ctrl+Alt+↑)">前のページへ</button><button data-sa="next"${sel.pg>=p.total?' disabled':''} title="次のページのいちばん上へ (Ctrl+Alt+↓)">次のページへ</button><input id="selTo" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="◯p" aria-label="動かす先のページ"><button data-sa="to">へ移動</button><button data-sa="del" style="color:var(--red)">消す</button><button class="done" data-sa="done">完了</button>`;
 }
 /* 行をまとめて動かす (同じページ内でも、ほかのページへでも) */
 function moveRows(srcPg,idxs,dstPg,dstIndex,keepSel){
@@ -1203,10 +1211,14 @@ $('selbar').addEventListener('click',e=>{
   const b=e.target.closest('[data-sa]');if(!b||!sel)return;const a=b.dataset.sa;
   if(a==='up')shiftSel(-1);else if(a==='down')shiftSel(1);
   else if(a==='prev')sendTo(sel.pg-1);else if(a==='next')sendTo(sel.pg+1);
-  else if(a==='to'){const n=+$('selTo').value;if(n)sendTo(n);else $('selTo').focus()}
+  else if(a==='to'){if(!goSelTo())$('selTo').focus()}
   else if(a==='del')delSel();else if(a==='done')endSel();
 });
-$('selbar').addEventListener('keydown',e=>{if(e.target.id==='selTo'&&e.key==='Enter'){e.preventDefault();const n=+e.target.value;if(n)sendTo(n)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();endSel()}});
+/* 「◯pへ」: 日本語入力のまま数字を打っても、未確定の数字が次の行に流れこまないよう、先に入力欄から抜けて中身を消してから動かす */
+function goSelTo(){const t=$('selTo');if(!t)return false;
+  const n=+String(t.value).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[^0-9]/g,'');
+  if(!n)return false;t.blur();t.value='';setTimeout(()=>{const x=$('selTo');if(x)x.value='';sendTo(n)},30);return true}
+$('selbar').addEventListener('keydown',e=>{if(e.target.id==='selTo'&&(e.key==='Enter'||e.keyCode===13)){e.preventDefault();goSelTo()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();endSel()}});
 function selKey(e){
   if(e.target!==$('papers'))return false;
   const R=pg(P(),sel.pg).rows,k=e.key;
@@ -1754,7 +1766,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 </script>
 <script>
 /* オフライン版の更新: 新しい版が来たら自動で開き直す */
-(function(){var V="7b1557e06d";
+(function(){var V="429003c327";
 if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
 var reg=null,busy=false,rl=false;
 function reload(){if(rl)return;rl=true;location.reload()}
