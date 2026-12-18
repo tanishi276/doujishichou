@@ -1694,6 +1694,19 @@ function start(h){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()})});</script>
+<script>
+/* オフライン版の更新: アプリに戻ってきたときに新しい版があれば、その場で入れ替える */
+(function(){var V="f0f6bcc615";
+if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
+var reg=null,busy=false;
+addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){reg=r;r.update()}).catch(function(){});check()});
+function check(){if(busy||!navigator.onLine)return;busy=true;
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){busy=false;
+    if(j&&j.v&&j.v!==V){if(reg)reg.update();try{if(sessionStorage.getItem('nt-upd')===j.v)return;sessionStorage.setItem('nt-upd',j.v)}catch(e){};location.reload()}
+  }).catch(function(){busy=false})}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
+addEventListener('pageshow',check);addEventListener('online',check);setInterval(check,15*60*1000);
+})();
+</script>
 </body>
 </html>
