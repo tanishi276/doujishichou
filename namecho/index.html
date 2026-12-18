@@ -264,7 +264,7 @@ body.selmode .r textarea{pointer-events:none}
 #dropLine{position:fixed;height:3px;border-radius:2px;background:var(--acc);pointer-events:none;display:none;z-index:40}
 #pageList button.droppg{box-shadow:inset 0 0 0 2px var(--acc)}
 .pcol.droppg .paper{outline:2px dashed var(--acc);outline-offset:-6px}
-body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+body.dragging,body.dragging :not(input):not(textarea){cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .r textarea{border:0;background:transparent;resize:none;overflow:hidden;padding:9px 2px;min-height:44px;font-size:18px;line-height:1.6;outline:none!important;border-radius:0}
 .r.t textarea{flex:1;color:var(--sub);font-size:16px;padding-left:12px;border-left:3px solid var(--line)}
 .sp{flex:none;width:80px;min-height:34px;margin-top:6px;padding:0 8px;border:0;border-radius:8px;font-size:13px;font-weight:900;color:var(--ink);background:color-mix(in srgb,var(--c) var(--mix),var(--paper));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -776,7 +776,9 @@ function setActivePage(n){
   renderPageList();
 }
 function renderNameMemoOnly(){const p=P(),on=elsOn(p,page);$('memoPanel').innerHTML=`<h4>${page}p の要素</h4>${on.length?on.map(e=>`<div class="me" style="--c:${esc(e.c)}"><b>${esc(e.name)}</b>${e.note?`<p>${esc(e.note)}</p>`:''}</div>`).join(''):'<p class="muted">まだ割り振ってないよ</p>'}<div class="pl"><h4>プロット</h4>${esc(p.plot)||'(空)'}</div>`}
+let lastPid=null;
 function renderAll(){
+  if(S.cur!==lastPid){lastPid=S.cur;sel=null;pick=null;document.body.classList.remove('selmode','dragging')}
   if(!S.projects.length)S.projects.push(sample());
   if(!P())S.cur=S.projects[0].id;S.cur=P().id;
   renderSel();renderTabs();renderPlot();
@@ -1057,7 +1059,7 @@ PP.addEventListener('keydown',e=>{
 PP.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pk],[data-pkx],[data-pkok],[data-pkback],[data-q],[data-tos]')||sel&&e.target.closest('.r'))e.preventDefault();syncPage(e.target)});
 PP.addEventListener('click',e=>{
   if(gripTap){gripTap=false;if(e.target.closest('.grip'))return}
-  if(sel){const row=e.target.closest('.r');const pp=+e.target.closest('.paper')?.dataset.pg;if(row&&pp){toggleSel(pp,+row.dataset.row)}e.preventDefault();return}
+  if(sel){const row=e.target.closest('.r');const pp=+e.target.closest('.paper')?.dataset.pg;if(row&&pp)toggleSel(pp,+row.dataset.row);else endSel();e.preventDefault();return}
   syncPage(e.target);
   const p=P(),R=pg(p,page).rows;
   const pk=e.target.closest('[data-pk]');if(pk&&pick){confirmPick(pickOpts(p)[+pk.dataset.pk].id,'');return}
@@ -1117,7 +1119,7 @@ function toggleSel(pp,i){
 function renderSelbar(){
   const on=!!sel&&tab==='name';$('selbar').style.display=on?'':'none';$('composer').style.display=on?'none':'';
   if(!on)return;const p=P(),n=sel.set.size;
-  $('selbar').innerHTML=`<span class="n">${n}行<span class="muted" style="font-weight:400"> ・ ページ一覧を押すとそこへ</span></span><button data-sa="up" title="上へ (Alt+↑)" aria-label="上へ">↑</button><button data-sa="down" title="下へ (Alt+↓)" aria-label="下へ">↓</button><button data-sa="prev"${sel.pg<=1?' disabled':''} title="前のページのいちばん下へ (Ctrl+Alt+↑)">前のページへ</button><button data-sa="next"${sel.pg>=p.total?' disabled':''} title="次のページのいちばん上へ (Ctrl+Alt+↓)">次のページへ</button><input id="selTo" type="number" min="1" max="${p.total}" inputmode="numeric" placeholder="◯p" aria-label="動かす先のページ"><button data-sa="to">へ移動</button><button data-sa="del" style="color:var(--red)">消す</button><button class="done" data-sa="done">完了</button>`;
+  $('selbar').innerHTML=`<span class="n">${n}行を選択中<span class="muted" style="font-weight:400"> ・ 書くときは「完了」</span></span><button data-sa="up" title="上へ (Alt+↑)" aria-label="上へ">↑</button><button data-sa="down" title="下へ (Alt+↓)" aria-label="下へ">↓</button><button data-sa="prev"${sel.pg<=1?' disabled':''} title="前のページのいちばん下へ (Ctrl+Alt+↑)">前のページへ</button><button data-sa="next"${sel.pg>=p.total?' disabled':''} title="次のページのいちばん上へ (Ctrl+Alt+↓)">次のページへ</button><input id="selTo" type="number" min="1" max="${p.total}" inputmode="numeric" placeholder="◯p" aria-label="動かす先のページ"><button data-sa="to">へ移動</button><button data-sa="del" style="color:var(--red)">消す</button><button class="done" data-sa="done">完了</button>`;
 }
 /* 行をまとめて動かす (同じページ内でも、ほかのページへでも) */
 function moveRows(srcPg,idxs,dstPg,dstIndex,keepSel){
@@ -1196,6 +1198,8 @@ addEventListener('pointermove',e=>{
 },{passive:false});
 /* ドラッグ中、画面やページ一覧の端に来たら自動でスクロール */
 let lastPt=null,scrollRAF=0;
+const dragReset=()=>{rdrag=null;lastPt=null;document.body.classList.remove('dragging');$('dropLine').style.display='none'};
+addEventListener('visibilitychange',dragReset);addEventListener('pageshow',dragReset);addEventListener('blur',dragReset);
 function dragScroll(){
   if(!rdrag?.on||!lastPt){scrollRAF=0;return}
   const {x,y}=lastPt,side=$('side').getBoundingClientRect(),m=70;
