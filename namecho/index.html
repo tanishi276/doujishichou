@@ -443,7 +443,7 @@ body.focus .composer:hover,body.focus .composer:focus-within{opacity:1}
   <h3 style="font-size:16px;margin:22px 0 10px">セリフの文字数の目安</h3>
   <div class="row"><label class="row" style="gap:6px">セリフ1つ <input id="pfLine" type="number" min="5" max="200" inputmode="numeric" style="width:84px"> 字まで</label><label class="row" style="gap:6px">1ページ <input id="pfPage" type="number" min="20" max="2000" inputmode="numeric" style="width:96px"> 字まで</label></div>
   <p class="muted" style="margin:6px 0 0">こえると数字が赤くなるだけで、書くのは止めないよ</p>
-  <div class="acts"><span></span><button class="pri" id="thOk">閉じる</button></div>
+  <div class="acts"><span class="muted" style="font-size:12px">ネーム帳 2026-12-18b</span><button class="pri" id="thOk">閉じる</button></div>
 </div></div>
 
 <style>
@@ -1189,7 +1189,8 @@ function dropTarget(x,y){
 addEventListener('pointermove',e=>{
   if(!rdrag)return;
   if(!rdrag.on){if(Math.hypot(e.clientX-rdrag.x,e.clientY-rdrag.y)<6)return;rdrag.on=true;document.body.classList.add('dragging');
-    if(!sel||sel.pg!==rdrag.pp||!sel.set.has(rdrag.i)){rdrag.auto=true;sel={pg:rdrag.pp,set:new Set([rdrag.i]),anchor:rdrag.i,head:rdrag.i};document.body.classList.add('selmode');renderName()}}
+    if(!sel||sel.pg!==rdrag.pp||!sel.set.has(rdrag.i)){rdrag.auto=true;sel={pg:rdrag.pp,set:new Set([rdrag.i]),anchor:rdrag.i,head:rdrag.i};document.body.classList.add('selmode');
+      $('papers').querySelectorAll('.r.sel').forEach(x=>x.classList.remove('sel'));$('papers').querySelector(`.paper[data-pg="${rdrag.pp}"] [data-row="${rdrag.i}"]`)?.classList.add('sel');renderSelbar()}}
   e.preventDefault();
   document.querySelectorAll('.droppg').forEach(x=>x.classList.remove('droppg'));
   const t=dropTarget(e.clientX,e.clientY),dl=$('dropLine');rdrag.t=t;
@@ -1198,6 +1199,7 @@ addEventListener('pointermove',e=>{
 },{passive:false});
 /* ドラッグ中、画面やページ一覧の端に来たら自動でスクロール */
 let lastPt=null,scrollRAF=0;
+addEventListener('pointerdown',e=>{if(rdrag&&e.pointerId!==rdrag.id){rdrag=null;document.body.classList.remove('dragging');$('dropLine').style.display='none'}},true);
 const dragReset=()=>{rdrag=null;lastPt=null;document.body.classList.remove('dragging');$('dropLine').style.display='none'};
 addEventListener('visibilitychange',dragReset);addEventListener('pageshow',dragReset);addEventListener('blur',dragReset);
 function dragScroll(){
@@ -1682,6 +1684,6 @@ function start(h){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()})});</script>
 </body>
 </html>
