@@ -315,9 +315,9 @@ body.dragging,body.dragging :not(input):not(textarea){cursor:grabbing!important;
 #memoPanel .me.on{opacity:1}
 #memoPanel .me .mh{display:flex;align-items:baseline;gap:8px}
 #memoPanel .me .mh b{flex:1;min-width:0}
-#memoPanel .me .mr{flex:none;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+#memoPanel .me .mr{flex:none;width:46px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
 #memoPanel .me b{display:block;font-size:14px}
-#memoPanel .me p{margin:2px 0 0;color:var(--sub);white-space:pre-wrap}
+#memoPanel .me p{margin:2px 0 0 54px;color:var(--sub);white-space:pre-wrap}
 #memoPanel .pl{flex:2 1 0;display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
 #memoPanel .plotEd{font-size:16px;color:var(--ink)}
 #menu{position:absolute;right:0;top:52px;z-index:30;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0000001f;padding:6px;min-width:270px;display:none}
@@ -482,7 +482,7 @@ body.focus .composer:hover,body.focus .composer:focus-within{opacity:1}
   <h3 style="font-size:16px;margin:22px 0 10px">セリフの文字数の目安</h3>
   <div class="row"><label class="row" style="gap:6px">セリフ1つ <input id="pfLine" type="number" min="5" max="200" inputmode="numeric" style="width:84px"> 字まで</label><label class="row" style="gap:6px">1ページ <input id="pfPage" type="number" min="20" max="2000" inputmode="numeric" style="width:96px"> 字まで</label></div>
   <p class="muted" style="margin:6px 0 0">こえると数字が赤くなるだけで、書くのは止めないよ</p>
-  <div class="acts"><span class="muted" style="font-size:12px">ネーム帳 2026-12-18h</span><button class="pri" id="thOk">閉じる</button></div>
+  <div class="acts"><span class="muted" style="font-size:12px">ネーム帳 2026-12-18i</span><button class="pri" id="thOk">閉じる</button></div>
 </div></div>
 
 <style>
@@ -821,7 +821,7 @@ function syncPlotEds(){const v=P().plot||'';for(const id of ['plotSideT','memoPl
 for(const id of ['plotSideT','memoPlotT'])$(id).addEventListener('input',e=>{recordTyping('plot');P().plot=e.target.value;touch()});
 /* 横のパネルの要素: 全部をページ順に並べて、右に何ページからか。今のページの要素は濃く、メモも出す */
 function renderMemoEls(p){const box=$('memoEls'),on=new Set(elsOn(p,page).map(e=>e.id)),els=[...p.els].sort((a,b)=>a.s-b.s||a.e-b.e);
-  box.innerHTML=`<h4>要素</h4>${els.length?els.map(e=>`<div class="me${on.has(e.id)?' on':''}" style="--c:${esc(e.c)}"><div class="mh"><b>${esc(e.name||'？')}</b><span class="mr">${e.s===e.e?e.s+'p':e.s+'–'+e.e+'p'}</span></div>${on.has(e.id)&&e.note?`<p>${esc(e.note)}</p>`:''}</div>`).join(''):'<p class="muted">要素はまだないよ</p>'}`;
+  box.innerHTML=`<h4>要素</h4>${els.length?els.map(e=>`<div class="me${on.has(e.id)?' on':''}" style="--c:${esc(e.c)}"><div class="mh"><span class="mr">${e.s===e.e?e.s+'p':e.s+'–'+e.e+'p'}</span><b>${esc(e.name||'？')}</b></div>${on.has(e.id)&&e.note?`<p>${esc(e.note)}</p>`:''}</div>`).join(''):'<p class="muted">要素はまだないよ</p>'}`;
   const f=box.querySelector('.me.on');if(f){const br=box.getBoundingClientRect(),fr=f.getBoundingClientRect();if(fr.top<br.top||fr.bottom>br.bottom)box.scrollTop+=fr.top-br.top-24}}
 function renderNameMemoOnly(){renderMemoEls(P());syncPlotEds()}
 let lastPid=null;
@@ -1766,7 +1766,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 </script>
 <script>
 /* オフライン版の更新: 新しい版が来たら自動で開き直す */
-(function(){var V="429003c327";
+(function(){var V="f96405072d";
 if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
 var reg=null,busy=false,rl=false;
 function reload(){if(rl)return;rl=true;location.reload()}
