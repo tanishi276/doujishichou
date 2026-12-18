@@ -448,7 +448,7 @@ body.focus .composer:hover,body.focus .composer:focus-within{opacity:1}
   <h3 style="font-size:16px;margin:22px 0 10px">セリフの文字数の目安</h3>
   <div class="row"><label class="row" style="gap:6px">セリフ1つ <input id="pfLine" type="number" min="5" max="200" inputmode="numeric" style="width:84px"> 字まで</label><label class="row" style="gap:6px">1ページ <input id="pfPage" type="number" min="20" max="2000" inputmode="numeric" style="width:96px"> 字まで</label></div>
   <p class="muted" style="margin:6px 0 0">こえると数字が赤くなるだけで、書くのは止めないよ</p>
-  <div class="acts"><span class="muted" style="font-size:12px">ネーム帳 2026-12-18e</span><button class="pri" id="thOk">閉じる</button></div>
+  <div class="acts"><span class="muted" style="font-size:12px">ネーム帳 2026-12-18f</span><button class="pri" id="thOk">閉じる</button></div>
 </div></div>
 
 <style>
@@ -734,9 +734,11 @@ function rowsHTML(p,pp){
   return g.rows.map((r,i)=>{
     let h;
     const sl=sel&&sel.pg===pp&&sel.set.has(i)?' sel':'',gr=`<button class="grip" data-g="${i}" tabindex="-1" aria-label="この行を選ぶ・ドラッグで動かす">⋮⋮</button>`;
-    if(r.k==='t')h=`<div class="r t${sl}" data-row="${i}">${gr}<textarea data-i="${i}" rows="1" placeholder="${g.rows.length===1?(prefs.spread?'書きはじめる':'書きはじめる (「」か（）でセリフ)'):''}" aria-label="${pp}ページの文">${esc(r.t)}</textarea><button class="tos" data-tos="${i}" tabindex="-1" aria-label="セリフにする" title="セリフにする">「」</button><button class="x" data-x="${i}" aria-label="この行を消す" tabindex="-1">×</button></div>`;
+    if(r.k==='t')h=`<div class="r t${sl}" data-row="${i}">${gr}<textarea data-i="${i}" rows="1" placeholder="${g.rows.length===1?(prefs.spread?'書きはじめる':'書きはじめる (「」か（）でセリフ)'):''}" aria-label="${pp}ページの文">${esc(r.t)}</textarea><button class="tos" data-tos="${i}" tabindex="-1" aria-label="セリフにする" title="セリフや心の声にする">「」</button><button class="x" data-x="${i}" aria-label="この行を消す" tabindex="-1">×</button></div>`;
     else{const c=charOf(p,r.who),q=r.q||'「',n=r.t.replace(/\s/g,'').length;
-      h=`<div class="r s${q==='（'?' th':''}${sl}" data-row="${i}">${gr}<button class="sp${c?'':' none'}" data-sp="${i}" style="${c?'--c:'+esc(c.c):''}" aria-label="話してるキャラを切り替え (最後のキャラの次は文になる)" tabindex="-1">${c?esc(c.name):'だれ？'}</button><button class="br qb" data-q="${i}" tabindex="-1" aria-label="かっこの種類を切り替え (「」→（）→『』)">${q}</button><div class="ta" data-v="${esc(r.t)}"><textarea data-i="${i}" rows="1" cols="1" aria-label="${c?esc(c.name)+'の':''}${q==='（'?'心の声':'セリフ'}">${esc(r.t)}</textarea></div><span class="br cl">${QC[q]}</span><div class="ta tn" data-v="${esc(r.n||'')}"><textarea data-i="${i}" data-f="n" rows="1" cols="1" placeholder="様子・動き" aria-label="${c?esc(c.name)+'の':''}様子">${esc(r.n||'')}</textarea></div><span class="cnt${n>prefs.lineMax?' over':''}">${n}</span><button class="x" data-x="${i}" aria-label="この行を消す" tabindex="-1">×</button></div>`}
+      h=`<div class="r s${q==='（'?' th':''}${sl}" data-row="${i}">${gr}<button class="sp${c?'':' none'}" data-sp="${i}" style="${c?'--c:'+esc(c.c):''}" aria-label="話してるキャラを切り替え (最後のキャラの次は文になる)" tabindex="-1">${c?esc(c.name):'だれ？'}</button><button class="br qb" data-q="${i}" tabindex="-1" aria-label="かっこの種類・文に変える">${q}</button><div class="ta" data-v="${esc(r.t)}"><textarea data-i="${i}" rows="1" cols="1" aria-label="${c?esc(c.name)+'の':''}${q==='（'?'心の声':'セリフ'}">${esc(r.t)}</textarea></div><span class="br cl">${QC[q]}</span><div class="ta tn" data-v="${esc(r.n||'')}"><textarea data-i="${i}" data-f="n" rows="1" cols="1" placeholder="様子・動き" aria-label="${c?esc(c.name)+'の':''}様子">${esc(r.n||'')}</textarea></div><span class="cnt${n>prefs.lineMax?' over':''}">${n}</span><button class="x" data-x="${i}" aria-label="この行を消す" tabindex="-1">×</button></div>`}
+    if(kindPick&&kindPick.pg===pp&&kindPick.i===i){const cur=r.k==='t'?'t':(r.q||'「');
+      h+=`<div class="pk kp">${[['「','「」セリフ'],['（','（）心の声'],['『','『』'],['t','文']].map(([k,l])=>`<button tabindex="-1" data-kind="${k}" aria-selected="${k===cur}">${l}</button>`).join('')}<button class="pkx" data-kindx tabindex="-1">やめる</button></div>`}
     if(pick&&pick.pg===pp&&pick.i===i){
       h+=pick.naming
         ?`<div class="pk"><input id="pkName" placeholder="新しいキャラの名前" autocomplete="off" aria-label="新しいキャラの名前"><button class="pkx" data-pkok tabindex="-1">決定</button><button class="pkx" data-pkback tabindex="-1">戻る</button></div>`
@@ -933,7 +935,7 @@ $('eGo').onclick=()=>{close('elOv');page=editEl.s;curRow=null;goTab('name',kb)};
 $('eOk').onclick=closeEl;
 
 /* ---------- name ---------- */
-const gotoPage=(n,focus)=>{const p=P();if(n<1||n>p.total)return;page=n;curRow=null;pick=null;sel=null;document.body.classList.remove('selmode');renderName();if(!document.body.classList.contains('focus'))scrollTo({top:0});if(focus)focusRow(0,'end')};
+const gotoPage=(n,focus)=>{const p=P();if(n<1||n>p.total)return;page=n;curRow=null;pick=null;kindPick=null;sel=null;document.body.classList.remove('selmode');renderName();if(!document.body.classList.contains('focus'))scrollTo({top:0});if(focus)focusRow(0,'end')};
 $('pageList').onclick=e=>{const b=e.target.closest('[data-pg]');if(!b)return;if(sel){sendTo(+b.dataset.pg);return}gotoPage(+b.dataset.pg,kb)};
 $('prevPg').onclick=()=>gotoPage(page-1,kb);
 $('nextPg').onclick=()=>gotoPage(page+1,kb);
@@ -975,6 +977,17 @@ function confirmPick(id,text){
 }
 function cancelPick(){const i=pick.i,pp=pick.pg;pick=null;renderName();focusRow(i,'end',pp)}
 const PAIR=/^(「」|『』|（）|\(\)|（\)|\(）)$/;
+/* 行の種類を変える: 「 （ 『 はセリフ (かっこ違い)、t は文。セリフ⇄文で中身はそのまま */
+function setKind(i,kind,pp=page){
+  const p=P(),R=pg(p,pp).rows,r=R[i];if(!r)return;
+  const cur=r.k==='t'?'t':(r.q||'「');if(cur===kind){kindPick=null;renderName();focusRow(i,'end',pp);return}
+  record();
+  if(kind==='t'){R[i]={k:'t',t:r.t+(r.n?.trim()?' '+r.n.trim():'')}}
+  else if(r.k==='t'){let j=i-1;while(j>=0&&!(R[j].k==='s'&&R[j].who))j--;R[i]={k:'s',who:j<0?(p.chars[0]?.id||''):(nextWho(p,R,j)||''),q:kind,t:r.t}}
+  else r.q=kind;
+  kindPick=null;touch();renderName();focusRow(i,'end',pp);
+}
+let kindPick=null; /* {pg,i}: かっこ・文の切りかえメニューを出している行 */
 /* 空の文の行が「」『』（）だけになったらキャラ選択。選択中に文字を打ったら、今のキャラで決定してその文字から書き始める */
 const focusNote=(i,pos='end',pp=page)=>{const t=$('papers').querySelector(`.paper[data-pg="${pp}"] textarea[data-i="${i}"][data-f="n"]`);if(!t)return;t.focus({preventScroll:true});const n=pos==='end'?t.value.length:0;t.setSelectionRange(n,n)};
 function afterInput(t){
@@ -998,7 +1011,7 @@ function updateCounts(t){
   const lab=$('papers').querySelector(`.pcol[data-pc="${page}"] .plab span`);if(lab)lab.textContent='・セリフ '+pageChars(p,page)+'字';
 }
 const PP=$('papers');
-PP.addEventListener('focusin',e=>{syncPage(e.target);if(e.target.dataset.i!=null)curRow=+e.target.dataset.i});
+PP.addEventListener('focusin',e=>{syncPage(e.target);if(e.target.dataset.i!=null){if(kindPick&&(kindPick.i!==+e.target.dataset.i||kindPick.pg!==page)){kindPick=null;const t=e.target,i=+t.dataset.i,f=t.dataset.f;renderName();(f?focusNote:focusRow)(i,'end')}curRow=+e.target.dataset.i}});
 let markT;
 PP.addEventListener('input',e=>{
   const t=e.target;if(t.dataset.i==null)return;
@@ -1051,7 +1064,7 @@ PP.addEventListener('keydown',e=>{
   if(e.key==='Backspace'&&t.value&&!isMod(e)&&t.selectionStart===0&&t.selectionEnd===0&&i>0){e.preventDefault();record();
     const prev=R[i-1],pos=prev.t.length;prev.t+=t.value;R.splice(i,1);touch();renderName();focusRow(i-1,pos);return}
   if(e.key==='Tab'&&!e.shiftKey&&!isMod(e)){e.preventDefault();openPick(i,r.q||'「',r.k==='s'?'change':'conv');return}
-  if(isMod(e)&&e.shiftKey&&e.key.toLowerCase()==='k'&&r.k==='s'){e.preventDefault();e.stopPropagation();const o=['「','（','『'];record();r.q=o[(o.indexOf(r.q||'「')+1)%3];touch();renderName();focusRow(i,'end');return}
+  if(isMod(e)&&e.shiftKey&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopPropagation();const o=['「','（','『','t'],cur=r.k==='t'?'t':(r.q||'「');setKind(i,o[(o.indexOf(cur)+1)%4]);return}
   if(e.key==='Backspace'&&!t.value&&!isMod(e)){e.preventDefault();record();
     if(r.k==='s'){R[i]={k:'t',t:''};touch();renderName();focusRow(i);return}
     if(R.length>1){R.splice(i,1);touch();renderName();focusRow(Math.max(0,i-1),'end')}
@@ -1064,7 +1077,7 @@ PP.addEventListener('keydown',e=>{
     if(to){e.preventDefault();focusRow(0,'end',to)}
   }
 });
-PP.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pk],[data-pkx],[data-pkok],[data-pkback],[data-q],[data-tos]')||sel&&e.target.closest('.r'))e.preventDefault();syncPage(e.target)});
+PP.addEventListener('pointerdown',e=>{if(e.target.closest('[data-pk],[data-pkx],[data-pkok],[data-pkback],[data-q],[data-tos],[data-kind],[data-kindx]')||sel&&e.target.closest('.r'))e.preventDefault();syncPage(e.target)});
 PP.addEventListener('click',e=>{
   if(gripTap){gripTap=false;if(e.target.closest('.grip'))return}
   if(sel){const row=e.target.closest('.r');const pp=+e.target.closest('.paper')?.dataset.pg;if(row&&pp)toggleSel(pp,+row.dataset.row);else endSel();e.preventDefault();return}
@@ -1075,10 +1088,11 @@ PP.addEventListener('click',e=>{
   if(e.target.closest('[data-pkback]')&&pick){pick.naming=false;renderName();focusRow(pick.i,1,pick.pg);return}
   if(e.target.closest('[data-pkok]')&&pick){$('pkName').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));return}
   const qb=e.target.closest('[data-q]');
-  if(qb){const i=+qb.dataset.q,r=R[i],order=['「','（','『'];record();r.q=order[(order.indexOf(r.q||'「')+1)%3];touch();renderName();focusRow(i,'end');return}
+  if(qb){const i=+qb.dataset.q;kindPick=kindPick&&kindPick.i===i&&kindPick.pg===page?null:{pg:page,i};renderName();focusRow(i,'end');return}
+  const kd=e.target.closest('[data-kind]');if(kd&&kindPick){setKind(kindPick.i,kd.dataset.kind,kindPick.pg);return}
+  if(e.target.closest('[data-kindx]')&&kindPick){const i=kindPick.i;kindPick=null;renderName();focusRow(i,'end');return}
   const tos=e.target.closest('[data-tos]');
-  if(tos){const i=+tos.dataset.tos,r=R[i];let j=i-1;while(j>=0&&!(R[j].k==='s'&&R[j].who))j--;
-    const who=j<0?(p.chars[0]?.id||''):(nextWho(p,R,j)||'');record();R[i]={k:'s',who,q:'「',t:r.t};touch();renderName();focusRow(i,'end');return}
+  if(tos){const i=+tos.dataset.tos;kindPick=kindPick&&kindPick.i===i&&kindPick.pg===page?null:{pg:page,i};renderName();focusRow(i,'end');return}
   const s=e.target.closest('[data-sp]');
   if(s){const i=+s.dataset.sp,r=R[i],ids=p.chars.map(c=>c.id);
     if(!ids.length){openChEd();return}
@@ -1383,7 +1397,7 @@ const KEYS=[
   ['全体',[['⌘Z / Ctrl+Z','元に戻す'],['⌘⇧Z / Ctrl+Y','やり直し'],['Ctrl+1 / 2 / 3','プロット / 割り振り / 文字ネームへ'],['Ctrl+O','作品一覧 (開く・ファイルに保存)'],['↑ ↓ (作品一覧)','作品を選ぶ'],['← → (作品一覧)','ファイルに保存・複製・削除へ'],['Ctrl+F','検索・キャラごとのセリフ'],['Ctrl+S','書き出し'],['Ctrl+Shift+F','集中モード'],['Ctrl+/','この一覧'],['Esc','閉じる・集中モードを抜ける'],['Tab / Shift+Tab','ボタンや入力欄を順に移動']]],
   ['① プロット',[['Ctrl+Enter','箇条書きを要素にする']]],
   ['② 割り振り',[['N','新しい要素の入力欄へ'],['Enter (入力欄)','要素を追加'],['↓ (入力欄)','バーへ移動'],['↑ ↓','バーを選ぶ'],['← →','バーを移動'],['Shift+← →','右端を伸び縮み'],['Alt+← →','左端を伸び縮み'],['Alt+↑ ↓','並び順を入れ替え'],['Enter','要素を編集'],['Delete','要素を消す']]],
-  ['③ 文字ネーム',[['Enter','次の段落 (行の途中ならそこで分ける)'],['Shift+Enter','段落の中で改行'],['Backspace (段落の頭)','上の段落とつなげる'],['「」 / 『』 / （）','行の頭で打つとキャラ選択'],['← →','キャラを選ぶ'],['Enter / そのまま打つ','決定して書きはじめる'],['Tab','キャラを選び直す・文をセリフにする・セリフを文にする'],['Ctrl+Shift+K (セリフ行)','かっこを「」→（）→『』に切り替え'],['」 か → (セリフの終わり)','うしろの「様子」の欄へ'],['← / Backspace (様子の頭)','セリフに戻る'],['Backspace (空の行)','セリフ→文→行を削除'],['↑ ↓ (行の端)','前後の行へ'],['← → (行の端・見開き)','となりのページへ'],['Ctrl+↑ ↓','前後のページへ'],['Ctrl+Shift+D','見開きで表示'],['Ctrl+Shift+M','要素メモとプロットを横に'],['Ctrl+Shift+I','後ろにページを入れる'],['Ctrl+Shift+⌫','このページを消す'],['Ctrl+Shift+↑ ↓','このページを前へ・後ろへ'],['Alt+↑ ↓ (ページ一覧)','ページを並べ替え'],['Shift+↑ ↓ (行の端)','行をまとめて選ぶ'],['Alt+↑ ↓ (選択中)','選んだ行を上下に動かす'],['Ctrl+Alt+↑ ↓ (選択中)','選んだ行を前・次のページへ'],['Ctrl+P (選択中)','選んだ行を◯pへ'],['Delete (選択中)','選んだ行を消す'],['Esc / Enter (選択中)','選ぶのをやめる'],['Ctrl+Shift+N','付せん'],['Ctrl+Shift+C','このページのセリフだけコピー'],['Ctrl+Shift+R','ラフ画像をつける・差しかえる'],['Ctrl+Shift+S','今の版を保存']]]
+  ['③ 文字ネーム',[['Enter','次の段落 (行の途中ならそこで分ける)'],['Shift+Enter','段落の中で改行'],['Backspace (段落の頭)','上の段落とつなげる'],['「」 / 『』 / （）','行の頭で打つとキャラ選択'],['← →','キャラを選ぶ'],['Enter / そのまま打つ','決定して書きはじめる'],['Tab','キャラを選び直す・文をセリフにする・セリフを文にする'],['Ctrl+Shift+K','「」→（）→『』→文 の順に切り替え'],['」 か → (セリフの終わり)','うしろの「様子」の欄へ'],['← / Backspace (様子の頭)','セリフに戻る'],['Backspace (空の行)','セリフ→文→行を削除'],['↑ ↓ (行の端)','前後の行へ'],['← → (行の端・見開き)','となりのページへ'],['Ctrl+↑ ↓','前後のページへ'],['Ctrl+Shift+D','見開きで表示'],['Ctrl+Shift+M','要素メモとプロットを横に'],['Ctrl+Shift+I','後ろにページを入れる'],['Ctrl+Shift+⌫','このページを消す'],['Ctrl+Shift+↑ ↓','このページを前へ・後ろへ'],['Alt+↑ ↓ (ページ一覧)','ページを並べ替え'],['Shift+↑ ↓ (行の端)','行をまとめて選ぶ'],['Alt+↑ ↓ (選択中)','選んだ行を上下に動かす'],['Ctrl+Alt+↑ ↓ (選択中)','選んだ行を前・次のページへ'],['Ctrl+P (選択中)','選んだ行を◯pへ'],['Delete (選択中)','選んだ行を消す'],['Esc / Enter (選択中)','選ぶのをやめる'],['Ctrl+Shift+N','付せん'],['Ctrl+Shift+C','このページのセリフだけコピー'],['Ctrl+Shift+R','ラフ画像をつける・差しかえる'],['Ctrl+Shift+S','今の版を保存']]]
 ];
 $('kl').innerHTML=KEYS.map(([h,l])=>`<h4>${h}</h4>`+l.map(([k,d])=>`<div><span>${d}</span><kbd>${k}</kbd></div>`).join('')).join('');
 const openKeys=()=>{open('keysOv');$('keysOk').focus()};
@@ -1697,7 +1711,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 </script>
 <script>
 /* オフライン版の更新: 新しい版が来たら自動で開き直す */
-(function(){var V="7d4e779418";
+(function(){var V="b5b68655da";
 if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
 var reg=null,busy=false,rl=false;
 function reload(){if(rl)return;rl=true;location.reload()}
