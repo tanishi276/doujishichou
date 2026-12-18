@@ -115,12 +115,12 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 80px}
 #newEl{flex:1 1 220px}
 .assignWrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .assignWrap.withPlot{grid-template-columns:minmax(0,1fr) 300px}
-#plotSide{display:none;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;max-height:75vh;overflow:auto;position:sticky;top:96px}
+#plotSide{display:none;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;height:75vh;position:sticky;top:96px}
 .sideh{font-size:12px;color:var(--sub);margin:0 0 4px;font-weight:700}
-.plotEd{display:block;width:100%;border:0;background:transparent;padding:4px 0;resize:none;overflow:hidden;font-size:15px;line-height:1.7;min-height:8em;border-radius:6px}
+.plotEd{display:block;flex:1;width:100%;border:0;background:transparent;padding:4px 6px;resize:none;overflow:auto;font-size:15px;line-height:1.7;min-height:8em;border-radius:6px;-webkit-overflow-scrolling:touch}
 .plotEd:focus{outline:none;background:var(--accSoft)}
-.withPlot #plotSide{display:block}
-@media(max-width:900px){.assignWrap.withPlot{grid-template-columns:1fr}#plotSide{position:static;max-height:40vh}}
+.withPlot #plotSide{display:flex}
+@media(max-width:900px){.assignWrap.withPlot{grid-template-columns:1fr}#plotSide{position:static;height:40vh}}
 .tl{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow-x:auto;overscroll-behavior-x:contain}
 .tlIn{position:relative}
 .tr{display:flex;border-bottom:1px solid var(--line);min-height:56px}
@@ -307,13 +307,14 @@ body.dragging,body.dragging :not(input):not(textarea){cursor:grabbing!important;
 .composer .tx{background:var(--line)}
 .composer .nl{background:transparent;color:var(--sub);font-weight:400;font-size:13px;border:1px solid var(--line)}
 .composer .ed{background:transparent;color:var(--sub);font-weight:400;font-size:13px;margin-left:auto}
-#memoPanel{display:none;position:sticky;top:96px;max-height:calc(100vh - 116px);overflow:auto;font-size:14px}
-.memo #memoPanel{display:block}
+#memoPanel{display:none;flex-direction:column;position:sticky;top:96px;height:calc(100vh - 116px);font-size:14px}
+#memoEls{flex:none;max-height:40%;overflow:auto}
+.memo #memoPanel{display:flex}
 #memoPanel h4{font-size:12px;color:var(--sub);margin:0 0 6px;font-weight:700}
 #memoPanel .me{border-left:3px solid var(--c);padding:2px 0 2px 10px;margin-bottom:10px}
 #memoPanel .me b{display:block;font-size:14px}
 #memoPanel .me p{margin:2px 0 0;color:var(--sub);white-space:pre-wrap}
-#memoPanel .pl{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+#memoPanel .pl{flex:1;display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
 #memoPanel .plotEd{font-size:14px;color:var(--ink)}
 #menu{position:absolute;right:0;top:52px;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0000001f;padding:6px;min-width:270px;display:none}
 #menu.on{display:block}
@@ -337,7 +338,7 @@ body.focus .paper{border-color:transparent!important;background:transparent}
 body.focus main{padding-top:28px}
 body.focus .composer{opacity:.4}
 body.focus .composer:hover,body.focus .composer:focus-within{opacity:1}
-@media(max-width:900px){.nameWrap.memo{grid-template-columns:140px minmax(0,1fr)}.memo #memoPanel{grid-column:1/-1;position:static}}
+@media(max-width:900px){.nameWrap.memo{grid-template-columns:140px minmax(0,1fr)}.memo #memoPanel{grid-column:1/-1;position:static;height:50vh}}
 @media(max-width:900px){.spread .r{padding-right:26px}.spread .r.t{padding-right:56px}.spread .sp{width:46px;font-size:11px;padding:0 4px}.spread .r.s .sp{margin-right:6px}.spread .r textarea,.spread .br,.spread .qb,.spread .ta::after{font-size:16px}.spread .paper{padding:10px 6px}}
 @media(max-width:760px){.nameWrap,.nameWrap.memo{grid-template-columns:1fr}#side{position:static}#pageList{flex-direction:row;overflow-x:auto}#pageList button{flex:none}#pageList .dots{display:none}.pgHead h2{font-size:40px}.paper{padding:12px}.sp{width:64px}.papers.spread{grid-template-columns:1fr 1fr;gap:8px}}
 </style>
@@ -447,7 +448,7 @@ body.focus .composer:hover,body.focus .composer:focus-within{opacity:1}
   <h3 style="font-size:16px;margin:22px 0 10px">セリフの文字数の目安</h3>
   <div class="row"><label class="row" style="gap:6px">セリフ1つ <input id="pfLine" type="number" min="5" max="200" inputmode="numeric" style="width:84px"> 字まで</label><label class="row" style="gap:6px">1ページ <input id="pfPage" type="number" min="20" max="2000" inputmode="numeric" style="width:96px"> 字まで</label></div>
   <p class="muted" style="margin:6px 0 0">こえると数字が赤くなるだけで、書くのは止めないよ</p>
-  <div class="acts"><span class="muted" style="font-size:12px">ネーム帳 2026-12-18d</span><button class="pri" id="thOk">閉じる</button></div>
+  <div class="acts"><span class="muted" style="font-size:12px">ネーム帳 2026-12-18e</span><button class="pri" id="thOk">閉じる</button></div>
 </div></div>
 
 <style>
@@ -780,8 +781,8 @@ function setActivePage(n){
   renderPageList();
 }
 /* 横に出したプロットも直接直せる (どこで直しても同じプロット) */
-function syncPlotEds(){const v=P().plot||'';for(const id of ['plotSideT','memoPlotT']){const t=$(id);if(document.activeElement!==t&&t.value!==v)t.value=v;grow(t)}}
-for(const id of ['plotSideT','memoPlotT'])$(id).addEventListener('input',e=>{recordTyping('plot');P().plot=e.target.value;touch();grow(e.target)});
+function syncPlotEds(){const v=P().plot||'';for(const id of ['plotSideT','memoPlotT']){const t=$(id);if(document.activeElement!==t&&t.value!==v)t.value=v}}
+for(const id of ['plotSideT','memoPlotT'])$(id).addEventListener('input',e=>{recordTyping('plot');P().plot=e.target.value;touch()});
 function renderNameMemoOnly(){const p=P(),on=elsOn(p,page);$('memoEls').innerHTML=`<h4>${page}p の要素</h4>${on.length?on.map(e=>`<div class="me" style="--c:${esc(e.c)}"><b>${esc(e.name)}</b>${e.note?`<p>${esc(e.note)}</p>`:''}</div>`).join(''):'<p class="muted">まだ割り振ってないよ</p>'}`;syncPlotEds()}
 let lastPid=null;
 function renderAll(){
@@ -1697,7 +1698,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 <script>
 /* オフライン版の更新: 自動で開き直すと古いiPadで文字が打てなくなることがあるので、知らせるだけにする。
    次にアプリを閉じて開いたとき、新しい版が読みこまれる */
-(function(){var V="f0f6bcc615";
+(function(){var V="7d4e779418";
 if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
 addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});check()});
 var told=false,busy=false;
